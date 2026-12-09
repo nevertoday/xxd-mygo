@@ -103,7 +103,7 @@
     },
     "share-mac": {
       "title": "Sending it to another Mac: why it gets blocked",
-      "sum": "After this you understand why the app won't open on another Mac, and the proper routes that don't involve weakening the system's security"
+      "sum": "After this you understand why the app won't open on another Mac, and the routes that work without weakening the system's security"
     },
     "windows-build": {
       "title": "Build the Windows version on a Mac",

@@ -1,6 +1,7 @@
 ---
 // 主线教程的一步：进度、标题、预计时间，正文，上一步 / 下一步
 import Site from "./Site.astro";
+import { pageOg } from "../data/og.js";
 import Feedback from "../components/Feedback.astro";
 import AskAgent from "../components/AskAgent.astro";
 import Checked from "../components/Checked.astro";
@@ -18,7 +19,7 @@ const T = { head: fmt(U.head, { n: s.n, title }), eyebrow: fmt(U.eyebrow, { n: s
 // 反馈 issue 的标题：中文、英文照页面写；另外 8 种语言用英文标题，前面标上语言（维护者看得懂）
 const page = lang === "zh" ? `第 ${s.n} 步 ${title}` : lang === "en" ? `Step ${s.n} ${title}` : `[${lang}] Step ${s.n} ${t(s, "title", "en")}`;
 ---
-<Site title={T.head} description={frontmatter.description ?? t(s, "sum", lang)} headings={headings}>
+<Site title={T.head} description={frontmatter.description ?? t(s, "sum", lang)} headings={headings} og={pageOg("guide", s.slug, lang === "zh" ? "zh" : "en")}>
   <header class="step-head">
     <div class="step-head__eyebrow"><span>{T.eyebrow}</span><span>{t(s, "minutes", lang)}</span></div>
     <progress class="xxd-progress" value={s.n} max={last} aria-label={T.prog}></progress>

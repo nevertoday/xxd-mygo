@@ -41,7 +41,7 @@
   const h1 = document.getElementById("h1");
   const sub = document.getElementById("sub");
   const EN_FONT = '"Avenir Next", sans-serif';
-  if (q.get("kind") === "wiki") wikiCard(); else siteCard();
+  if (q.get("kind") === "wiki" || q.get("kind") === "page") wikiCard(); else siteCard();
 
   function siteCard() {
     // 标题是首页那句话；副标题是新手三课各做成的那件事
@@ -64,7 +64,10 @@
   }
 
   function wikiCard() {
-    const BRAND = { zh: "MyGo 新手教程 · Wiki · 非官方", en: "MyGo for beginners · Wiki · unofficial" };
+    // 一页一张的卡（?kind=page，新手课、完整教程的每一步、How-to）版式和 Wiki 的一样，品牌行不写 Wiki
+    const BRAND = q.get("kind") === "page"
+      ? { zh: "MyGo 新手教程 · 非官方", en: "MyGo for beginners · unofficial" }
+      : { zh: "MyGo 新手教程 · Wiki · 非官方", en: "MyGo for beginners · Wiki · unofficial" };
     document.body.classList.add("wiki");
     document.getElementById("group").textContent = q.get("group") ?? "";
     document.getElementById("brand").textContent = BRAND[lang];

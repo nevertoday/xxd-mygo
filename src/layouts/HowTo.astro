@@ -1,6 +1,7 @@
 ---
 // How-to 一篇：面包屑、标题、适用于谁、正文、同类文章
 import Site from "./Site.astro";
+import { pageOg } from "../data/og.js";
 import Feedback from "../components/Feedback.astro";
 import AskAgent from "../components/AskAgent.astro";
 import Checked from "../components/Checked.astro";
@@ -21,7 +22,7 @@ const U = ui(lang).howto;
 // 反馈 issue 的标题：另外 8 种语言用英文标题，前面标上语言（维护者看得懂）
 const page = lang === "zh" || lang === "en" ? `How-to: ${title}` : `[${lang}] How-to: ${t(me, "title", "en")}`;
 ---
-<Site title={title} description={frontmatter.description ?? t(me, "sum", lang)} headings={headings}>
+<Site title={title} description={frontmatter.description ?? t(me, "sum", lang)} headings={headings} og={pageOg("howto", me.slug, lang === "zh" ? "zh" : "en")}>
   <header class="step-head">
     <ol class="xxd-breadcrumbs" data-size="sm"><li><a href={link("/howto/", lang)}>How-to</a></li><li>{group}</li><li aria-current="page">{title}</li></ol>
     <h1>{title}</h1>

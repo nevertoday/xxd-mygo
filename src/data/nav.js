@@ -102,7 +102,7 @@ export const HOWTO = [
     { slug: "name-icon", step: 6, title: "改名字、图标和版本号", sum: "做完你的应用有自己的名字、图标和版本号，打包出来的文件名也跟着变了", en: { title: "Change the name, icon and version", sum: "After this your app has its own name, icon and version number, and the packaged files are named to match" } },
   ]},
   { id: "ship", group: "打包和分发", en: { group: "Packaging and sharing" }, items: [
-    { slug: "share-mac", step: 6, title: "发给另一台 Mac：为什么会被拦", sum: "读完你明白应用到了另一台 Mac 上为什么打不开，以及不用削弱系统安全的几条正路", en: { title: "Sending it to another Mac: why it gets blocked", sum: "After this you understand why the app won't open on another Mac, and the proper routes that don't involve weakening the system's security" } },
+    { slug: "share-mac", step: 6, title: "发给另一台 Mac：为什么会被拦", sum: "读完你明白应用到了另一台 Mac 上为什么打不开，以及不用削弱系统安全的几条正路", en: { title: "Sending it to another Mac: why it gets blocked", sum: "After this you understand why the app won't open on another Mac, and the routes that work without weakening the system's security" } },
     { slug: "windows-build", step: 6, title: "在 Mac 上打出 Windows 版", sum: "做完你在 Mac 上得到一个 Windows 用的 .exe，并知道它还缺什么、哪些地方本站没验证过", en: { title: "Build the Windows version on a Mac", sum: "After this you have a Windows .exe built on your Mac, and you know what it still lacks and what this site hasn't verified" } },
     { slug: "web-build", step: 6, title: "打成网页版", sum: "做完你得到一个可以放到任何静态网站上的文件夹，用浏览器就能打开你的应用", en: { title: "Build a version that runs in a browser", sum: "After this you have a folder you can put on any static host, and your app opens in a browser" } },
   ]},
