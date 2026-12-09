@@ -1,0 +1,72 @@
+---
+layout: ../../../layouts/HowTo.astro
+slug: name-icon
+step: 6
+time: 10 minutes
+for: The app is done, but it still carries the name you typed when creating the project and the template's icon
+checked: v1.0.0-beta.10
+tldr: Have the agent set the name and version in mygo.json and swap in your own icon, then package again so the app and its files are named to match.
+description: The app's name, identifier and version live in mygo.json and the icon is resources/icon.png (a square PNG, ideally 1024×1024); after repackaging, in our test the .app and .exe took the new name and the .dmg took a romanized form of it plus the version; set slug to choose those letters yourself; keep the identifier once released; renaming may leave the app unable to find its old data.
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Reply from "../../../components/Reply.astro";
+
+The app is done, but it still carries the name you typed without thinking on the day the project was created, the icon is the one the template came with, and the version number hasn't moved since day one. Before you <Term k="打包" /> it and put it in Applications, give it a look of its own.
+
+<mark>The file names, the name the system shows and the version are written in a small project file called mygo.json. The icon is a picture called icon.png in the resources folder. The window title and the big heading in the interface are written in the code, so have the agent change those too.</mark>
+
+## What each of these controls
+
+The official docs call `mygo.json` the app's configuration, and a native UI project is created with one. Three of its lines matter here:
+
+- `name`: the app's name. Files such as the `.app` and the `.exe` carry it, and it is what the system shows.
+- `version`: the version number. A new template project starts at `0.1.0`.
+- `identifier`: a label that looks like a web address written backwards. The system uses it to recognise the app and to file its preferences and permissions.
+
+The icon is `resources/icon.png`. The docs ask for a square PNG, ideally 1024×1024. During packaging MyGo turns it into the icon format each system wants.
+
+Only the identifier needs care. The docs say to keep it once the app is released, because the system files things under it. So this page changes the name, the version and the icon, and leaves the identifier alone.
+
+One place is easy to miss: the window title and the big heading at the top of the interface were written straight into the code when the project was created. In our test, changing only `mygo.json` did not change them, which is why the prompt below mentions them too.
+
+## What to say to the agent
+
+First get a square picture you have the right to use and put it somewhere easy to find. Then, in the project folder, tell your <Term k="智能体" />:
+
+<Copy id="name-icon-ask" code="Give this app a new look: change its name to [[Run Log]], its version to [[0.2.0]], and its icon to [[run-icon.png on my desktop]]. If the icon isn't a square PNG, or is smaller than 1024×1024, tell me first and don't stretch it yourself. Change the window title and the name shown in the interface as well, and leave the identifier as it is. Afterwards run the tests, package again, and list the name of every file in the build folder for me." />
+
+## Check that it worked
+
+Have it show you the result of packaging, and open the `build` folder yourself to compare. On an Apple-silicon Mac we changed `mygo.json` and the icon this way in a copy of the practice app, using the Chinese name 跑步记录 (Run Log). After packaging, the terminal listed these results:
+
+<Reply title="From our test, shortened" code={`build/darwin-arm64/
+  跑步记录.app                        10.0 MB
+  pao-bu-ji-lu-0.2.0-arm64.dmg     3.2 MB`} />
+
+Look at three things. The `.app` has the new name. The `.dmg` has the new version in its name. And the letters at the front of the `.dmg` are the name's pinyin reading, which is not a mistake: the docs say some file names must be plain ASCII, so a Chinese name is romanized for them, and a name in Latin letters is lower-cased with hyphens between its words: in our test, an app named Days Until got `days-until-0.1.0-arm64.dmg`. The icon changed too: in our test the icon file inside the `.app` was the picture we supplied.
+
+From the same copy we also built the Windows and browser versions: the `.exe` was called `跑步记录.exe`, and the program file of the browser version started with `pao-bu-ji-lu`.
+
+<Callout type="warn" title="If the app already holds your records, ask before renaming">
+The docs say the folder where an app keeps its data follows the app's name, which is `name` in `mygo.json`. If the code sets a name of its own, the folder follows that one. So after a rename the app may look for its data in a folder with the new name, and your earlier records will seem to have vanished when they're still in the old folder. We did not test what happens after a rename. If the app already holds records you'd hate to lose, have the agent say which case your project is and where the data is now before the change, and confirm afterwards that the renamed app can still read it.
+</Callout>
+
+## Stuck?
+
+<Q q="I don't want the romanized name. I'd like to pick the letters in the file name myself.">
+<p>The docs call those letters the <code>slug</code>, and you can set it in <code>mygo.json</code>. Tell the agent: "Set slug to run-log in mygo.json and package again." In our test, with that line added, the disk image was called <code>run-log-0.2.0-arm64.dmg</code> and the <code>.app</code> kept its Chinese name. As with the identifier, the docs advise keeping the slug once the app is released.</p>
+</Q>
+<Q q="After packaging, the icon is still the old one.">
+<p>First check that <code>resources/icon.png</code> really was replaced, and have the agent report the picture's dimensions. If the file is right, have it confirm that the icon file inside the <code>.app</code> was generated by this packaging run and tell you what it found.</p>
+</Q>
+<Q q="How should I write the version number?">
+<p>Three numbers with dots between them, like <code>0.2.0</code>. For personal use it only helps you tell which packaging run a file came from. Each time you change something and package again, raise it a little. The docs say auto-updates compare it to decide which version is newer.</p>
+</Q>
+<Q q="I changed the name, but the project folder and the name in go.mod didn't follow.">
+<p>Leave them. In our test the copy's <code>go.mod</code> still had the original module name, and the packaged files were named after <code>mygo.json</code> all the same.</p>
+</Q>
+
+Once the app has a name and an icon of its own, the next thing is usually showing it to someone. Before you send it anywhere, read [Sending it to another Mac: why it gets blocked](/en/howto/share-mac/).

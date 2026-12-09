@@ -1,0 +1,116 @@
+---
+layout: ../../../layouts/Lesson.astro
+lesson: 1
+checked: v1.0.0-beta.10
+tldr: Set up Go and an agent, hand the agent one request to create a MyGo project and pass its bundled test, then open a first window with one command
+description: "Beginner lesson 1: starting from how to open the terminal, set up Go and an agent, hand the agent one request so it creates a project from MyGo's native UI template and passes the bundled test, then open a first window yourself with go tool mygo dev."
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Cmd from "../../../components/Cmd.astro";
+import Reply from "../../../components/Reply.astro";
+import Shot from "../../../components/Shot.astro";
+import Quiz from "../../../components/Quiz.astro";
+import Checkpoint from "../../../components/Checkpoint.astro";
+
+You've probably asked an AI something like "make me a small desktop tool." It answered with a screen of code. What it didn't say is which file that code goes in, where the file lives, or how any of it becomes a window you can click. So the code stayed in the chat box.
+
+This lesson does it another way. An <Term k="智能体" /> is an AI that reads files, edits them and runs commands by itself, such as Claude Code or Codex. You tell it what you want, and it uses MyGo to create the project and check it. MyGo is an open-source framework for building desktop apps in <Term k="Go" />, a programming language. All three lessons work on one practice app, Days Until: name a thing, pick a date, see how many days are left. This lesson gets the first window open.
+
+<mark><strong>You don't need to write Go. Your job is three things: say clearly what you want, look at what it's about to run, and confirm the result really showed up.</strong></mark>
+
+## Before you start: the terminal, Go, an agent
+
+These three lessons follow one route: a Mac, one agent, and MyGo's <Term k="原生界面" /> template. If you already have the three things below, skip to the next section. Setting them up for the first time takes its own time, the agent most of all, and that isn't counted in this lesson's 30 minutes.
+
+<strong>The terminal.</strong> Press ⌘ + Space, type Terminal and press Return. A window with a few lines of text and a blinking cursor appears. That's the <Term k="终端" />: you type a command, press Return, and the computer does it.
+
+<strong>Go.</strong> The code your agent writes has to be compiled, which means turned into an app that can run, and Go does that. The [official docs](https://mygo.run/docs/getting-started) ask for version 1.27 or later. In the terminal, type <Cmd c="go version" /> and press Return. If it answers with a line like `go version go1.27.4 darwin/arm64` and the number is 1.27 or higher, you have it. If it says `command not found: go`, follow [the install-Go how-to](/en/howto/install-go/) and come back.
+
+<strong>An agent.</strong> Any will do, and the subscription is your own. Taking Claude Code as the example, the steps below are summarised from its [official quickstart](https://code.claude.com/docs/en/quickstart) as we read it on 2026-12-09, and that page has the final word. Codex has an install page of its own.
+
+1. You need an account that includes Claude Code. The page lists which subscriptions qualify and says the free plan doesn't. For the terms, see the vendor's site.
+2. Copy the install command the page marks as recommended into the terminal and press Return. Then type `claude --version`. If it prints a version number followed by `(Claude Code)`, it's installed.
+3. The first time you start it, it asks you to log in. Follow the prompts to log in once in your browser, and it remembers you after that.
+
+## Make a folder and start the agent in it
+
+Create an empty folder on your desktop and call it something like `mygo-practice`. All three lessons happen inside it. There's nothing in there you'd miss, so if something goes wrong you simply start again.
+
+Now take the terminal into that folder: type `cd` and a space, drag the folder from Finder into the terminal window, and press Return. Then type the agent's start command (`claude` for Claude Code, `codex` for Codex). When it stops and waits for you to type, you're ready.
+
+<Callout type="warn" title="It runs commands on your computer">
+An agent doesn't only give advice. Every command it runs really executes on your computer. When it wants to run one, it shows you the command and waits for your answer (in Claude Code's quickstart, you approve by selecting Yes). Read it before you approve. Two questions are enough: is this command working inside the practice folder, and does it have to do with what you just asked for? If you can't tell, ask it "what does this command do?" and approve once the answer makes sense.
+</Callout>
+
+## Hand it this request
+
+<Copy id="l1-first" code={"I want to build a small desktop app with MyGo, called \"Days Until\". I don't write Go, so before you run each command, tell me in one sentence what it does.\n\nStep 1: create the project in a new folder called days-until. Use exactly this command and don't change the version:\n\ngo run github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.10 init -template native -name \"Days Until\" days-until\n\nStep 2: go into days-until, run go test, and show me the last line exactly as printed.\n\nStop after these two steps. I'll open the window myself."} />
+
+Why paste the project command in word for word? Because it carries a version number. MyGo is still in <Term k="beta" />, and commands copied from elsewhere often end in `@latest`, which installs an old 0.x release that doesn't match what you read here ([this how-to explains why](/en/howto/latest-trap/)).
+
+First it creates the project. The first time, it has to download and compile MyGo's command-line tool. In our test on an Apple-silicon Mac that took about a minute, and the terminal stays quiet meanwhile, which is normal. It ends by printing `Created Days Until. Next steps:`.
+
+Next comes `go test`. The template ships with one test. It opens no window: it clicks buttons and types the way a user would, then checks the words on the interface. A last line that starts with `ok` means it passed.
+
+## Open the window yourself
+
+The command that opens the window keeps running for as long as the window is open. If the agent ran it, the agent would be tied up, so this one is yours. Press ⌘N in the terminal for a second window, type `cd` and a space, drag the `days-until` folder inside `mygo-practice` into it, and press Return. Then type <Cmd c="go tool mygo dev" /> and press Return. It compiles a development version of the app and opens it. In our test the terminal looked like this:
+
+<Reply title="What the terminal printed (in our test, as it appeared; times vary from run to run)" code={"  MyGo!!!!! v1.0.0-beta.10  dev\n\n  ○ Finding the signing identity\n  ▲ Signing the development app ad hoc: macOS asks again for its permissions and Keychain items after each build. An Apple Development certificate keeps them; Xcode makes one for an Apple ID, free, in Settings > Accounts > Manage Certificates\n  ○ Building Days Until Dev\n  ✓ Built Days Until Dev  1.0s\n\n  ➜ Watching for changes"} />
+
+<strong>The line that starts with ▲ is a notice, not an error.</strong> It says you have no Apple development certificate, so the development app got a temporary kind of <Term k="签名" text="signature" />. Development works all the same, and you can leave it alone. Lesson 3 explains what signing is.
+
+<Shot src="days-until/template-en.png" alt="The window of MyGo's native UI template: the title Days Until, a text field that says Your name, a line that says Hello!, and below them a minus button, a number and a plus button" caption="The window the template opens. The template's own test drew this picture, so there's no window frame. The number came from clicks in the test, and yours starts at 0." w={480} h={360} />
+
+The window has a title, a text field that says **Your name**, a line that says **Hello!**, and two buttons, **−** and **+**, with a number between them. Click **+** and the number goes up by one. Type a name in the field and the **Hello!** line follows along. This is the starting point MyGo's template gives you, not Days Until yet. The next lesson replaces it.
+
+The command is also watching the project's files: when one changes, it recompiles and restarts the app. That's called <Term k="热重载" />, and the next lesson puts it to use. When you've seen enough, quit the app, or press Ctrl+C in that terminal window, and the command ends.
+
+<Quiz q="The agent stops, shows you a command and waits for your answer. What's the best thing to do?" options={["Approve without looking, since it knows more than I do", "Check that the command works inside the practice folder and relates to what I asked for, and ask it if I can't tell", "Refuse every time and type all commands myself"]} answer={2} why="The command executes on your computer, so it deserves a look. You don't have to understand every word. It's enough to recognise which folder it works in and whether it's the thing you asked for. Ask it what the command does and it will explain." />
+
+<strong>Just for fun (optional)</strong>: ask the agent "what is each file in days-until for, one sentence per file, and don't change anything yet." Skipping this won't affect the next lesson.
+
+<Checkpoint id="lesson-1" items={["I typed go version in the terminal and the version it answered with is 1.27 or higher", "I read the commands the agent proposed before I approved them", "The last line of go test starts with ok", "I ran go tool mygo dev myself and saw the window, and clicking + changes the number"]} />
+
+You didn't write a line of code, and you now have a real MyGo project, a passing test and an open window. The next lesson turns the template into Days Until and teaches something that matters more: how to know the agent really got it right. If you're stopping here for today, you can close both terminal windows. The next lesson starts with how to get back in.
+
+## If something's off
+
+<Q q="The terminal says command not found: go.">
+
+Go isn't on this computer yet, or it is and the terminal can't find it. Follow [the install-Go how-to](/en/howto/install-go/), then come back and type `go version` again.
+
+</Q>
+<Q q="Creating the project takes a long time and the terminal looks stuck.">
+
+The first run has to download and compile MyGo's command-line tool. In our test it took about 57 seconds, and a second run took about 4. Your computer and network are different, so your times will be too. It's finished when `Created Days Until.` appears.
+
+</Q>
+<Q q="Creating the project printed an error that ends in is not empty.">
+
+A `days-until` folder already exists with something in it, most likely left from an earlier try. MyGo only creates a project in a new or empty folder. Have the agent create it again under a new folder name, and use that name wherever these lessons say `days-until`.
+
+</Q>
+<Q q="The command the agent proposes says @latest, or some other version.">
+
+Don't approve it yet. Tell it "run the command I gave you exactly, and don't change the version." If a project was already created with another version, create it again under a new folder name. [This how-to](/en/howto/latest-trap/) shows how to tell whether you ended up on an old release.
+
+</Q>
+<Q q="A line appeared that starts with ▲ Signing the development app ad hoc. Did something break?">
+
+No. The official docs say this line appears when the computer has no Apple development certificate, and the window still opens. `✓ Built` is the result of this step.
+
+</Q>
+<Q q="I typed go tool mygo dev and got an error and no window.">
+
+First make sure this terminal window is in `days-until` and not the outer `mygo-practice`: do the `cd` and folder drag again, then run it once more. If it still fails, copy the error from the terminal to the agent as it is and ask what's going on.
+
+</Q>
+<Q q="I'm on Windows or Linux.">
+
+The steps on this site were only tested on a Mac. The official docs say MyGo supports Windows and Linux too, and for setup on those, follow the [official getting-started page](https://mygo.run/docs/getting-started).
+
+</Q>

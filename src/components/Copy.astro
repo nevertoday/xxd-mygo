@@ -1,0 +1,22 @@
+---
+// 一段要复制的话或命令：带标题和复制按钮的代码块。
+// code 里用 [[…]] 括起来的是「空」：页面上带虚线，读者可以点进去改成自己的话，复制时拿到的是改过的整段。
+// 括号里写例子里的字，读者不改就照它复制。读者改过的字记在自己的浏览器里（见 Site.astro）。
+// 中文页和 /en/ 页同一个 id 的空，个数和顺序要一样（scripts/check-page.mjs 会查）。
+import { langOf } from "../data/nav.js";
+import { ui } from "../data/ui.js";
+interface Props { title?: string; id: string; lang?: string; code: string }
+const T = ui(langOf(Astro.url.pathname)).copy;
+const { id, lang = "text", code } = Astro.props;
+const copy = T.copy;
+// 开头的斜杠命令单独包一层从左往右：阿拉伯语这类从右往左的页面里，斜杠才不会跑到命令后面。复制的文字不变
+const lead = code.match(/^\/[^\s]+/)?.[0] ?? "";
+// 按 [[…]] 切开：奇数位是空
+const parts = code.slice(lead.length).split(/\[\[([^\[\]]+)\]\]/);
+const hasSlots = parts.length > 1;
+const title = Astro.props.title ?? (hasSlots ? T.titleSlots : T.title);
+---
+<div class="xxd-code-block copy-block">
+  <div class="xxd-code__head">{title}<button class="xxd-btn" data-variant="ghost" data-size="xs" data-copy-target={`#${id} code`} aria-label={copy}><i data-xxd-icon="Copy" data-size="14"></i>{copy}</button></div>
+  <pre class="xxd-code" id={id} tabindex="0"><code data-lang={lang}>{lead && <span dir="ltr">{lead}</span>}{parts.map((p, i) => i % 2 ? <span class="copy-slot" contenteditable="plaintext-only" role="textbox" aria-label={T.slot} spellcheck="false" data-slot={`${id}:${(i - 1) / 2}`} data-default={p}>{p}</span> : p)}</code></pre>
+</div>

@@ -1,0 +1,22 @@
+---
+// 提示框：ok 你应该看到 · warn 注意 · no 别这样做 · tip 小提示。用 xxd 的 Banner；标题跟页面语言走。
+import { langOf } from "../data/nav.js";
+import { ui } from "../data/ui.js";
+interface Props { type?: "ok" | "warn" | "no" | "tip"; title?: string }
+const KINDS = {
+  ok: { tone: "success", icon: "CircleCheck" },
+  warn: { tone: "warning", icon: "TriangleAlert" },
+  no: { tone: "danger", icon: "CircleX" },
+  tip: { tone: undefined, icon: "Lightbulb" },
+};
+const { type = "tip", title } = Astro.props;
+const k = KINDS[type];
+const lang = langOf(Astro.url.pathname);
+---
+<div class="xxd-banner" data-tone={k.tone}>
+  <i data-xxd-icon={k.icon}></i>
+  <div>
+    <p class="xxd-banner__title">{title ?? ui(lang).callout[type]}</p>
+    <div class="xxd-banner__text"><slot /></div>
+  </div>
+</div>

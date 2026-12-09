@@ -1,0 +1,76 @@
+---
+layout: ../../../layouts/HowTo.astro
+slug: install-go
+step: 1
+time: 10 minutes
+for: You're opening a terminal for the first time and the computer has no Go yet
+checked: v1.0.0-beta.10
+tldr: Install Go, get a line with a version number back from go version in the terminal, and confirm it is 1.27 or later, which is enough for MyGo.
+description: "Install Go from the installer on Go's own site (Mac, Windows), or follow Go's official instructions on Linux; reopen the terminal and confirm with go version; how to read that line, and that the version must be 1.27 or later; the Windows and Linux steps were not tested by this site and only relay Go's official page."
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Cmd from "../../../components/Cmd.astro";
+import Reply from "../../../components/Reply.astro";
+import Tabs from "../../../components/Tabs.astro";
+
+For someone opening a <Term k="终端" /> (the window where you type commands) for the first time, the usual start goes like this: you paste a command from a tutorial that begins with `go`, press Enter, and the screen says it can't find `go`. You didn't mistype anything. The computer just doesn't have <Term k="Go" /> yet. Go is the toolchain that turns code into an app, and MyGo apps are compiled with it, so it has to be there first. You don't have to learn it. You only have to install it.
+
+<mark>Installing Go is three moves: download the installer from Go's site, follow its prompts to the end, then open a new terminal and ask for the version. The part people miss is the word "new".</mark>
+
+## Install
+
+Download only from the [download page](https://go.dev/dl/) on Go's own site. The current stable release is at the top. The complete steps are in Go's official [install instructions](https://go.dev/doc/install), and the steps below are summarised from it. We haven't tried the Windows or Linux ones.
+
+<Tabs id="go-os" items={[["mac", "Mac"], ["win", "Windows"], ["linux", "Linux"]]}>
+<div slot="mac">
+
+The download page has two installers for Mac, both ending in `.pkg`. On an Apple-silicon Mac pick the one labelled ARM64, and on an Intel Mac the one labelled x86-64. If you don't know which you have, open the Apple menu in the top-left corner, choose **About This Mac** and look at the chip it names.
+
+Open the downloaded file and follow the prompts to the end. Go's instructions say the installer puts Go in `/usr/local/go` and adds it to the path the terminal searches for commands, so there's nothing more for you to configure.
+
+</div>
+<div slot="win">
+
+The Windows installer on the download page ends in `.msi`. Open it and follow the prompts. Go's instructions say that after installing you need to close and reopen any open command prompts so the installer's changes take effect.
+
+</div>
+<div slot="linux">
+
+Linux has no installer. You download an archive and follow the Linux section of Go's official [install instructions](https://go.dev/doc/install). Those commands need administrator rights and one of them deletes the previous Go first, so this site doesn't copy them. Go by the official page, and read each command until you understand it before you run it.
+
+</div>
+</Tabs>
+
+## Confirm it worked
+
+Close every open terminal window and open a <strong>new</strong> one. On a Mac, press ⌘ and Space, type Terminal and press Enter. A window with a few lines of text and a blinking cursor appears, and that's it. On Windows, Go's instructions say to click Start, type `cmd` and press Enter. Then type this and press Enter:
+
+<Cmd c="go version" />
+
+On our Apple-silicon Mac it answered:
+
+<Reply title="Output from our test" code="go version go1.27.4 darwin/arm64" />
+
+Only the middle part matters: the `1.27.4` right after `go` is the version number. MyGo's official docs ask for Go 1.27 or later, and the repository's README says 1.27.3 or later, so yours is fine as long as it isn't lower than that. Newer is no problem. The `darwin/arm64` at the end names the system and the chip. On Windows or an Intel machine that part reads differently, which is normal.
+
+Later on, MyGo checks this for you once more: the `doctor` command the agent runs in [step 1](/en/guide/1-setup/) looks at Go on its first line. A check mark there only says Go was found, though. It doesn't compare versions, so the version check is still the `go version` you ran here.
+
+<Callout type="tip">
+If you already have an agent, you can hand it this confirmation: "Run go version and tell me whether that's new enough for MyGo v1.0.0-beta.10." Do the installer step yourself, though. The computer may ask for your password when it installs something system-wide, and that's not a job to hand to anyone else.
+</Callout>
+
+## Stuck?
+
+<Q q="It's installed, and the terminal still says command not found: go.">
+<p>Most likely this terminal window was open before Go was installed. Go's instructions say to reopen the terminal for the new settings to take effect. Close every terminal window, open a new one and try again. If that doesn't help, run the installer once more and watch for an error.</p>
+</Q>
+<Q q="go version answers, but the version is older than 1.27.">
+<p>The computer has a Go that was installed earlier. Download the current stable release from Go's <a href="https://go.dev/dl/">download page</a>, install it, then open a new terminal and ask again. If it's still the old one, hand the output of <code>go version</code> to your agent and ask it to look without changing anything, and to say how many copies of Go are on the computer and which one the terminal is using.</p>
+</Q>
+<Q q="The part after the version number isn't the same as yours.">
+<p>That part names the system and the chip. <code>darwin</code> is macOS and <code>arm64</code> is the Apple-silicon kind of chip. A different computer shows something different there, and it doesn't affect anything that follows.</p>
+</Q>
+
+With Go installed you have the first of the three things. Head back to [step 1](/en/guide/1-setup/) to set up an agent, then let `doctor` look the computer over.

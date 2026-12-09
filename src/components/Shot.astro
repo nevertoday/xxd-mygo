@@ -1,0 +1,14 @@
+---
+// 配图：带说明和生成日期。图在 public/img/。本站的窗口图是测试里 tt.Image() 画出来的（docs/TRIAL.md），不是截屏；
+// 真截屏的话，先把用户名、路径和个人内容去掉。date 写图生成的那个月。
+import { link, langOf } from "../data/nav.js";
+import { ui } from "../data/ui.js";
+import { fmt } from "../l10n/load.js";
+interface Props { src: string; alt: string; caption?: string; w: number; h: number; date?: string }
+const { src, alt, caption, w, h, date = "2026-12" } = Astro.props;
+const stamp = fmt(ui(langOf(Astro.url.pathname)).shot.stamp, { date });
+---
+<figure class="shot">
+  <img src={link(`/img/${src}`)} alt={alt} width={w} height={h} loading="lazy" decoding="async" />
+  <figcaption>{caption && <span>{caption}</span>} <span class="shot__stamp">{stamp}</span></figcaption>
+</figure>

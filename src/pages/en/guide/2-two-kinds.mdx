@@ -1,0 +1,88 @@
+---
+layout: ../../../layouts/Guide.astro
+step: 2
+need: You've read step 0 and know what MyGo is
+checked: v1.0.0-beta.10
+tldr: Say how a web-page window differs from native UI, pick one for your own tool, and tell the agent which template to use.
+description: "A MyGo window shows one of two things: a web page in the system's webview, or native UI that MyGo draws itself; what each kind of project is written in, what it needs installed, its commands and its files; what the official docs say each suits; why a small tool built from scratch should start with native UI; one app can have both; the web frontend template was not tested by this site."
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Shot from "../../../components/Shot.astro";
+import Quiz from "../../../components/Quiz.astro";
+import Checkpoint from "../../../components/Checkpoint.astro";
+
+A book club meets once a month, and the organizer brings a printed list of names every time. Someone arrives, she ticks a name with a pen. Paper gets lost, ink smudges, and after everyone leaves she still has to count how many came. She'd like a small sign-in tool: the names listed in a window, a click when someone's name is called, and a running count at the bottom.
+
+She hands the idea to an agent. The agent will probably ask one question first, or quietly decide for her: which kind of thing should go inside this window?
+
+<mark>A MyGo window shows one of two things: a web page, or native UI that MyGo draws itself. For a small tool built from scratch, choose native UI. Choose a web-page window only when you already have a finished web page.</mark>
+
+## What each one is
+
+<strong>A web-page window</strong>: the window displays a web page, the same sort of thing you see in a browser, written in the languages web pages use (HTML, CSS and JavaScript). What displays it isn't a browser but the system's own <Term k="webview" />, the part of the operating system whose job is showing web pages inside app windows. When a button on the page needs the Go side to do something, it goes through a connecting layer MyGo generates automatically.
+
+<strong><Term k="原生界面" /></strong>: every button and every line of text in the window is drawn by MyGo itself, and the whole app is written in one language, Go. There's no web page and no webview is started.
+
+The official docs sum up what each suits in one sentence, roughly: web pages suit rich documents, existing web code and what only a browser does, while native UI suits tools, settings, inspectors and utilities, and apps that must start instantly.
+
+## What changes in the project
+
+The two don't just look different. Your choice changes the project that gets created, what you have to install and the commands used day to day. Each point below comes from the official docs:
+
+- <strong>What it's written in</strong>. A web-page project has two halves: Go, and a web frontend (the official template uses TypeScript and a build tool called Vite). A native UI project is Go only.
+- <strong>What to install</strong>. A web frontend project needs Bun as well as Go. A native UI project needs Go alone.
+- <strong>Everyday commands</strong>. A web frontend project uses `bun run dev` and `bun run build`. A native UI project uses `go tool mygo dev` and `go tool mygo build`. The first of each pair keeps the app open while you change it, and the second does the <Term k="打包" />.
+- <strong>The files you get</strong>. In the web template you'll see `index.html`, `package.json` and a `src` folder. In the native UI template it's mainly `main.go`, `main_test.go`, `go.mod`, `mygo.json` and an icon.
+- <strong>What the user's computer needs</strong>. A window that shows a web page relies on the system's webview: macOS has it built in, Windows 11 includes it, Windows 10 needs the WebView2 Runtime, and Linux needs WebKitGTK. An app that is all native UI needs none of those.
+
+## Why a tool built from scratch starts with native UI
+
+The book club's sign-in sheet starts from zero: there's no existing web page, and all it needs is a list, a row of names to click and one number. That's squarely the "tools" kind the official docs mention.
+
+For you, who won't be writing the code, native UI has two more practical advantages. One is that there's less of everything: only Go to install, one language in the project, and less for the agent to keep track of. The other is that it comes with a way to check itself: the official docs say the native UI template includes a `main_test.go` that clicks buttons and types like a user, without opening a window. The agent runs it after every change, so you know whether something broke without reading code. That's the subject of [step 4](/en/guide/4-check/).
+
+It's also the route we tested. On an Apple-silicon Mac, a project created from the native UI template has this window:
+
+<Shot src="days-until/template-en.png" w={960} h={720} alt="The native UI template's window: the title Days Until, a text field that says Your name, a line reading Hello!, and a counter with minus and plus buttons" caption="The window of a freshly created native UI template (from our test, MyGo v1.0.0-beta.10)." />
+
+<Callout type="warn">
+This site has <strong>never built</strong> the web frontend template. Every sentence about it above comes from the official docs, not from something we saw. If you take that route, go by the official <a href="https://mygo.run/docs/getting-started">Getting started</a> page.
+</Callout>
+
+## When to choose a web-page window
+
+Suppose someone in the book club already made a sign-in web page long ago, everyone is used to it, and the only wish is to put it inside a desktop app. Then a web-page window is the right choice: existing web code is exactly the case the official docs say web pages suit. The same goes if a friend who builds web pages has offered to help.
+
+The choice isn't a one-way door either. The official docs say one app can have windows of both kinds, and a project can add the other kind later. So build the tool with native UI first, and if some part turns out to suit a web page better, have the agent add a web-page window then.
+
+## What to tell the agent
+
+An agent that doesn't ask has still chosen. According to the official docs, the command that creates a project builds the web frontend kind by default when no template is named. So if you want native UI, say it out loud:
+
+<Copy id="g2-native" code="I want to make [[a sign-in sheet for a book club: the names listed, a click when someone's name is called, and a count of who's here at the bottom]]. Please create it from MyGo's native UI template, meaning init with -template native, at version v1.0.0-beta.10, in a new subfolder that you name. No web frontend and no Bun. When it's created, tell me which files are in the project so I can check it's the native UI set." />
+
+When it's done, the files tell you whether the choice stuck: `main.go`, `main_test.go` and `mygo.json` are there, `index.html` and `package.json` are not, and it's a native UI project.
+
+<Quiz q="A club already has a finished sign-in web page and wants to wrap it as a desktop app. Which kind of window should it choose?" options={["Native UI, because it uses only Go", "A web-page window, because the web page already exists", "Neither works, so everything gets rewritten"]} answer={2} why="<strong>Existing web code</strong> is one of the cases the official docs say web pages suit. A finished page is handed to a web-page window to display. With native UI the interface would have to be written again from scratch in Go. Native UI comes first only for a tool that starts from zero." />
+
+You should now have a feel for how the two kinds differ and which one your tool should use. The next step covers [how to state your request clearly](/en/guide/3-talk/) once you've chosen.
+
+## Stuck?
+
+<Q q="The project the agent created has index.html and package.json in it.">
+<p>That's the web frontend template. Most likely it created the project without <code>-template native</code> and got the default. Don't force this project into shape: hand the agent the request above and have it create the project again, from the native UI template, in another new subfolder.</p>
+</Q>
+<Q q="If I choose native UI and regret it later, can I switch?">
+<p>You don't have to switch wholesale. The official docs say one app can have windows of both kinds, and that the other kind can be added to an existing project. When that day comes, tell the agent what you have in mind and ask it to read the official page on windows before it starts. This site hasn't tested that step.</p>
+</Q>
+<Q q="Does a web-page window mean it opens in my browser?">
+<p>No. It's an ordinary app window whose contents are displayed by the system's webview, and the person using it never opens a browser. One thing that's easy to mix up: a native UI app can also be built into a separate version that runs in a browser. That's what <a href="/en/howto/web-build/">Build a version that runs in a browser</a> covers, and it's unrelated to web-page windows.</p>
+</Q>
+<Q q="Does native UI mean each system's own button style?">
+<p>Not quite. "Native" here means it doesn't go through a web page: MyGo draws the interface itself, and the official docs say it draws on the GPU. For the ready-made buttons, fields and lists you can use, see the official <a href="https://mygo.run/docs/ui">Native UI</a> chapter.</p>
+</Q>
+
+<Checkpoint id="guide-2" items={["I can say what each kind of window is: a web page in the system's webview, or native UI that MyGo draws itself", "I know a web frontend project needs Go and Bun, and a native UI project needs Go alone", "I've picked one for my own tool and can say why", "I know that to get native UI I have to tell the agent to use -template native", "I know that checking for index.html and package.json tells me which kind was created"]} />

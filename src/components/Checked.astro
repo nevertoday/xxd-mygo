@@ -1,0 +1,14 @@
+---
+// 「核对于 MyGo vX」的小标签：这一页的命令和步骤是在 MyGo 的哪个版本上核对的。
+// 值来自页面 frontmatter 的 checked（新手入门、完整教程、How-to 每页都要写，scripts/check-commands.mjs 查它等于 src/data/mygo.js 的 VERSION）。
+// MyGo 还在 beta，命令会变：读者一眼看得到这页有多新；点一下去「beta 期间怎么跟版本」（完整教程最后一步）。
+import { STEPS, stepHref, langOf } from "../data/nav.js";
+import { ui } from "../data/ui.js";
+import { fmt } from "../l10n/load.js";
+interface Props { v?: string }
+const { v } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const T = ui(lang).site;
+const keepUp = STEPS[STEPS.length - 1];
+---
+{v && <a class="xxd-badge checked" href={stepHref(keepUp, lang)} data-tooltip={T.checkedTip}>{fmt(T.checked, { v })}</a>}

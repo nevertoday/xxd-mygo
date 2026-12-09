@@ -1,0 +1,11 @@
+---
+// 示意智能体的回复、终端里的输出、系统的提示大概长什么样：不是复制用的，标题写明「示意」。正文里用 ①②③ 标出要看的地方，下面再逐条解释。
+import { langOf } from "../data/nav.js";
+import { ui } from "../data/ui.js";
+interface Props { title?: string; code: string }
+const { title = ui(langOf(Astro.url.pathname)).reply.title, code } = Astro.props;
+---
+<figure class="xxd-code-block reply-demo">
+  <figcaption class="xxd-code__head">{title}</figcaption>
+  <pre class="xxd-code" tabindex="0"><code data-lang="text">{code}</code></pre>
+</figure>

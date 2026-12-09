@@ -1,0 +1,71 @@
+---
+layout: ../../layouts/HowTo.astro
+slug: build-error
+step: 4
+time: 十分钟
+for: 终端里冒出一串带 undefined 或 FAIL 的英文，不知道是不是把什么弄坏了
+checked: v1.0.0-beta.10
+tldr: 编译报错时，把整段报错交给智能体，让它先讲原因再改，再用测试和 vet 确认真的修好了。
+description: 编译报错不是电脑坏了：两段真实的报错长什么样（go test 里的和 mygo dev 里的），该认哪三处，把哪几行交给智能体、怎么说，怎么用 go test 的 ok 和 vet 的安静确认修好了，以及什么时候该停下来重来。
+---
+import Callout from "../../components/Callout.astro";
+import Term from "../../components/Term.astro";
+import Q from "../../components/Q.astro";
+import Copy from "../../components/Copy.astro";
+import Reply from "../../components/Reply.astro";
+
+几个朋友常一起吃饭，每次都要算谁该给谁多少。你让<Term k="智能体" />做了一个分账的小应用：一共 240，4 个人，每人 60。用着不错，于是你又说了一句「再加一行，显示谁多付了」。过了一会儿，<Term k="终端" />里出现一串英文，中间有个 `undefined`，最后一行是 `FAIL`。
+
+第一反应多半是：我是不是把电脑弄坏了？
+
+<mark>没有。编译报错只是在说「新写的这几行还变不成应用」：电脑没坏，项目也没坏，把报错原样交给智能体就行。</mark>
+
+## 报错长什么样
+
+编译，是 Go 把代码变成能运行的程序的那一步。代码里有一处不合规矩，这一步就停下来，并且告诉你停在哪。智能体照着 MyGo 的文档写练手应用「倒数日」时，就碰上过两次。下面是其中一次，我们在一台 Apple 芯片的 Mac 上重现出来的：
+
+<Reply title="终端里的输出（实测，原样）" code={"# dao-shu-ri [dao-shu-ri.test]\n./main.go:122:92: ui.TextInput(a.name).Placeholder(\"比如：交报告\").Label(\"事情\").Style(s.Grow(1)).OnSubmit undefined (type ui.Element has no field or method OnSubmit)\nFAIL\tdao-shu-ri [build failed]\nFAIL"} />
+
+认三处就够了。`./main.go:122:92` 是哪个文件、第几行、第几列。后面那一长句说的是哪里不对，这一次是智能体把一个写法放错了位置。`[build failed]` 说的是停在了编译这一步，测试还没开始跑。
+
+另一次报的是 `cannot use … as func() value`，同一个地方，换了一种错法。两次都是在开窗口之前，就被 `go test` 和 vet 拦下来的。
+
+## 开着窗口的时候报错
+
+要是你正用 `go tool mygo dev` 开着应用（存盘就自动重建的开发模式，也就是<Term k="热重载" />），报错会出现在运行它的那个终端里。实测时我们故意改错了一处再存盘：
+
+<Reply title="终端里的输出（实测，原样）" code={"✗ Rebuilding 倒数日 Dev (main.go changed)  465ms\n  # dao-shu-ri\n  ./main.go:40:70: a.count.Oops undefined (type *ui.Signal[int] has no field or method Oops)\nThe previous build keeps running: save a fix to try again."} />
+
+最后一句是说：上一次编译成功的那个还在运行，存一份改好的再试。实测里旧窗口确实一直开着，没有被关掉。官方的[命令行参考](https://mygo.run/zh/docs/cli)也是这么写的：新的编译不过，就留着正在运行的那一个。
+
+## 跟智能体怎么说
+
+多数时候命令是智能体自己跑的，报错它已经看到了，会接着改。要你开口的是两种情况：命令是你自己跑的，或者它改了一轮还在报错。把从 `#` 开头的那一行到最后一行整段复制下来，接在这段话后面：
+
+<Copy id="build-error-ask" code={"编译报错了，原样贴在下面。先别动手：用一两句话告诉我是哪一行、为什么错、你打算怎么改，我说可以你再改。改完把测试和 vet 各跑一遍，两边最后的输出都贴给我看。\n\n[[把整段报错贴在这里]]"} />
+
+## 怎么确认真的修好了
+
+别只听「修好了」三个字，看两样。`go test` 的最后一行以 `ok` 开头；`go tool mygo vet .` 什么都不打印（实测里，通过的时候它没有输出）。
+
+然后再看一眼你原来要的东西还在不在：「谁多付了」那一行出现了吗？240 除以 4 还是 60 吗？要是它为了让报错消失，把你要的那一行悄悄拿掉了，这一眼就看得出来。
+
+## 什么时候该停下来重来
+
+同一处报错改了三轮还在，或者每改一次就冒出一个新的，就别让它接着往上补了。让它把文件改回上一次测试通过时的样子，再跑一遍测试，把结果贴给你看。要是它也说不清改过哪些地方，就请它在一个新的子文件夹里从头做一份，原来那份留着别动。不管走哪条路，这回把要求拆小一点：先只把「谁多付了」这一行字显示出来，过了，再说怎么算。
+
+倒数日那两次报错出在同一件事上：智能体记错了 MyGo 的一个写法。所以重来之前，值得让它先把项目里自带的技能说明读一遍，见[让智能体读 MyGo 自带的技能](/howto/agent-skills/)。
+
+## 卡住了？
+
+<Q q="一屏英文，我一个词都看不懂。">
+<p>不用看懂。认得文件名加行号（<code>./main.go:122:92</code>）和最后的 <code>FAIL</code>，知道它是编译报错，就可以整段交出去了。想知道它在说什么，让智能体用一句平常话讲给你听。</p>
+</Q>
+<Q q="报错里没有 main.go，写的是 command not found: go。">
+<p>这不是编译报错，是终端找不到 Go，还没轮到编译。照<a href="/howto/install-go/">装 Go，并确认装对了</a>查一遍。</p>
+</Q>
+<Q q="它说修好了，可测试最后一行还是 FAIL。">
+<p>那就是还没修好。<code>FAIL</code> 后面要是带着 <code>[build failed]</code>，说明还卡在编译；不带，说明编译过了，是某一条测试没过，照<a href="/guide/4-check/">完整教程第 4 步</a>里读 <code>want</code> 的办法看是哪一条。</p>
+</Q>
+
+报错是 Go 在替你把关：写错的代码变不成应用，也就到不了你手上。平时怎么让智能体每次改完都自己查一遍，在[完整教程第 4 步](/guide/4-check/)。

@@ -1,0 +1,73 @@
+---
+layout: ../../layouts/HowTo.astro
+slug: windows-build
+step: 6
+time: 十分钟
+for: 应用是在 Mac 上做的，要用它的另一台电脑是 Windows
+checked: v1.0.0-beta.10
+tldr: 让智能体在 Mac 上打出 Windows 用的 .exe，知道该把哪个文件夹交给对方，也清楚它还缺安装包和签名、以及本站没在 Windows 上运行过它。
+description: 在 Mac 上用 go tool mygo build -platform windows/amd64 打 Windows 版；产物在 build/windows-amd64/，实测是一个 .exe 和它旁边的资源文件；没装 NSIS 时跳过安装包并打印一行提示；官方文档对 Windows 签名和 SmartScreen 的说法；这个 .exe 本站没有在 Windows 上运行过。
+---
+import Callout from "../../components/Callout.astro";
+import Term from "../../components/Term.astro";
+import Q from "../../components/Q.astro";
+import Copy from "../../components/Copy.astro";
+import Reply from "../../components/Reply.astro";
+
+应用是在 Mac 上做的，可要用它的另一台电脑是 Windows。
+
+<mark>Windows 版不用到 Windows 上去做：在 Mac 上给打包命令多说一句「目标是 Windows」，它就交出一个 .exe；只是这个 .exe 没有安装包、没有签名，本站也没在 Windows 上运行过它。</mark>
+
+## 为什么在 Mac 上就能打
+
+官方文档的说法是，MyGo 的应用在任何一台机器上都能编译给每一种平台，所以<Term k="打包" />命令有一个 `-platform` 开关，用来说「这次给谁打」。给 64 位的普通 Windows 电脑，写作 `windows/amd64`。[官方文档首页](https://mygo.run/zh/docs)的平台要求里写着，应用能在 Windows 10 和 11 上运行，原生界面的应用不需要对方另外装什么。
+
+## 跟智能体怎么说
+
+<Copy id="windows-build-ask" code="家里另一台电脑是 Windows 的。帮我在这台 Mac 上给这个项目打一个 Windows 版，对方是 64 位的普通电脑。先跑一遍测试，过了再打。打完告诉我：build 里多了哪个文件夹、里面有哪些文件，终端里有没有说跳过了什么。要是需要另外装软件才能继续，先停下来问我。" />
+
+<Term k="智能体" />应该运行的是这一条：
+
+```sh
+go tool mygo build -platform windows/amd64
+```
+
+## 你会看到什么
+
+我们在一台 Apple 芯片的 Mac 上实测，产物在 `build/windows-amd64/` 里：一个用应用名字命名的 `.exe`（练手应用的是 `倒数日.exe`，11.2 MB），旁边还有应用带的资源文件，实测是那张图标。打包过程中，终端里有这样一行：
+
+<Reply title="实测，缩短了" code="Skipping the Windows installer: install NSIS (makensis), or build with -skip-installer" />
+
+这不是报错。它说的是：这台 Mac 上没有装 NSIS 这个做安装包的工具，所以只出了 `.exe`，没有出安装包。
+
+交给对方的时候，<u>把 `build/windows-amd64/` 整个文件夹给过去，不要只拿那个 `.exe`</u>：官方文档说，Windows 上应用带的资源文件就放在可执行文件旁边，应用运行时到那里去找。
+
+## 它还差什么
+
+先说最要紧的一件：<strong>这个 `.exe` 我们没有在 Windows 上运行过。</strong>上面说的只到「在 Mac 上打出来了，文件是 Windows 的可执行文件」为止。拿到 Windows 上能不能开、界面对不对、数据存不存得住，要你自己在那台机器上试一遍，再决定要不要依赖它。
+
+另外两样是官方文档里写明的：
+
+- 安装包。官方文档说，有了 NSIS，打包时会多出一个安装程序，它把应用装到当前用户名下、加开始菜单的快捷方式和卸载入口。在 Mac 上怎么装 NSIS，[官方文档的 Windows 一节](https://mygo.run/zh/docs/distribution)有写；装 NSIS 以后的这条路本站没有测过。
+- 签名。官方文档说，没有签名的应用会让 Windows 的 SmartScreen 向用户发出警告；正路是用一张代码签名证书给可执行文件和安装包签名。证书怎么配，见官方的[构建和分发](https://mygo.run/zh/docs/distribution)；这一步本站没有测过。
+
+<Callout type="tip">
+Windows 弹出提醒时怎么处理，是用那台电脑的人自己的决定，本站不带着做。要发给别人，就把签名做了。
+</Callout>
+
+## 卡住了？
+
+<Q q="智能体说要先装 NSIS，要不要同意？">
+<p>只是想要一个能运行的 <code>.exe</code> 的话，不需要。没有 NSIS，MyGo 只是跳过安装包。想要安装包再装，而且装之前让智能体把它要运行的命令给你看，对照官方文档。</p>
+</Q>
+<Q q="对方的电脑是 ARM 芯片的 Windows。">
+<p>官方文档列的目标里还有 <code>windows/arm64</code>，把提示词里的那句换成「对方是 ARM 芯片的 Windows 电脑」。这个目标本站没有打过。</p>
+</Q>
+<Q q=".exe 的名字是中文，会不会有问题？">
+<p>实测文件名就是应用的名字，中文名打出来就是中文的 <code>.exe</code>。官方文档提到，有的工具只认英文路径，并给了在 Windows 上另设显示名和安装文件夹名的配置项，见官方的<a href="https://mygo.run/zh/docs/configuration">配置</a>一页。</p>
+</Q>
+<Q q="能不能一次把 Mac 版和 Windows 版都打出来？">
+<p>可以。官方文档说 <code>-platform</code> 后面可以用逗号列出几个目标。实测一次打 Mac 通用版、Windows 版和网页版三种，大约用了 28 秒。让智能体照官方的<a href="https://mygo.run/zh/docs/cli">命令行文档</a>来写。</p>
+</Q>
+
+对方既不是 Mac 也不想装东西的话，还有一条路：[打成网页版](/howto/web-build/)，用浏览器打开。

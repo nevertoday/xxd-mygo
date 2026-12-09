@@ -1,0 +1,116 @@
+---
+layout: ../../layouts/Lesson.astro
+lesson: 1
+checked: v1.0.0-beta.10
+tldr: 装好 Go 和一个智能体，把一段话交给它建好 MyGo 项目、跑通自带的测试，再用一条命令开出第一个窗口
+description: 新手第一课：从打开终端开始，装好 Go 和一个智能体，把一段话交给它，让它用 MyGo 的原生界面模板建项目、跑通自带的测试，再自己用 go tool mygo dev 开出第一个窗口。
+---
+import Callout from "../../components/Callout.astro";
+import Term from "../../components/Term.astro";
+import Q from "../../components/Q.astro";
+import Copy from "../../components/Copy.astro";
+import Cmd from "../../components/Cmd.astro";
+import Reply from "../../components/Reply.astro";
+import Shot from "../../components/Shot.astro";
+import Quiz from "../../components/Quiz.astro";
+import Checkpoint from "../../components/Checkpoint.astro";
+
+你大概这样问过 AI：「帮我做个桌面小工具。」它回了一屏代码，可是这些代码该存成什么文件、放在哪、怎么变成一个能点开的窗口，它没说，你也不知道。代码就停在聊天框里了。
+
+这一课换一种做法。<Term k="智能体" />是能自己读文件、改文件、运行命令的 AI，比如 Claude Code、Codex。你告诉它要什么，它用 MyGo 把项目建出来、检查一遍。MyGo 是一个开源框架，用 <Term k="Go" /> 这门编程语言做桌面应用。三课做的是同一个练手应用「倒数日」：写一件事、选一天，看还剩几天。这一课先开出第一个窗口。
+
+<mark><strong>你不用会写 Go。你要做的是三件事：说清楚要什么，看一眼它打算运行什么，确认结果真的出来了。</strong></mark>
+
+## 开始之前：终端、Go、一个智能体
+
+这三课只走一条路：一台 Mac，一个智能体，MyGo 的<Term k="原生界面" />模板。下面三样已经有了的，直接跳到下一节。头一回装要花它自己的时间，尤其是智能体，不算在这一课的 30 分钟里。
+
+<strong>终端。</strong>按 ⌘ + 空格，输入「终端」（英文系统是 Terminal），按回车。出来一个只有几行字、光标在闪的窗口，就是<Term k="终端" />：在里面打一行命令，按回车，电脑就照着做。
+
+<strong>Go。</strong>智能体写出来的代码要靠它编译，也就是变成能运行的应用，[官方文档](https://mygo.run/zh/docs/getting-started)要求 1.27 或更新的版本。在终端里输入 <Cmd c="go version" /> 再按回车。它答出 `go version go1.27.4 darwin/arm64` 这样的一行，数字不小于 1.27，就有了。要是它说 `command not found: go`，照[装 Go 这篇](/howto/install-go/)装好再回来。
+
+<strong>一个智能体。</strong>用哪个都行，订阅是你自己的。拿 Claude Code 来说，下面几步是 2026-12-09 从它的[官方快速入门](https://code.claude.com/docs/zh-CN/quickstart)上归纳的，以那一页为准；Codex 有它自己的安装页。
+
+1. 先要有一个带 Claude Code 的账号。那一页列了哪几种订阅可以，免费的那一档不行，条件以它的官网为准。
+2. 把那一页上标着「推荐」的安装命令复制到终端里，按回车。装完输入 `claude --version`，印出一个版本号，后面跟着 `(Claude Code)`，就装上了。
+3. 第一次启动它会请你登录，跟着提示在浏览器里登录一次，以后就记住了。
+
+## 建一个文件夹，在里面启动智能体
+
+在桌面上新建一个空文件夹，比如叫 `mygo-practice`。三课的练习都放在它里面，里面没有你舍不得的东西，做坏了重来一遍就是。
+
+接着让终端进到这个文件夹：输入 `cd` 加一个空格，把文件夹从访达拖进终端窗口，按回车。然后输入智能体的启动命令（Claude Code 是 `claude`，Codex 是 `codex`）。看到它停下来等你打字，就可以开始了。
+
+<Callout type="warn" title="它是在你的电脑上运行命令的">
+智能体不只是出主意：它运行的每一条命令，都真的在你的电脑上执行。它要运行命令的时候，会把命令显示出来，等你回答（Claude Code 的快速入门里，同意是选 Yes）。先看一眼再同意，看两点就够：这条命令是不是在练习文件夹里做事，是不是和你刚才要的那件事有关。看不懂就问它「这条命令是做什么的」，问清楚了再同意。
+</Callout>
+
+## 把这段话交给它
+
+<Copy id="l1-first" code={"我想用 MyGo 做一个桌面小应用，名字叫「倒数日」。我不会写 Go，所以每运行一条命令之前，先用一句话告诉我它是做什么的。\n\n第一步，建项目，建在一个叫 days-until 的新文件夹里。请用这一条命令，版本号不要改：\n\ngo run github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.10 init -template native -name \"倒数日\" days-until\n\n第二步，进到 days-until 里运行 go test，把最后一行原样告诉我。\n\n做完这两步就停下，窗口我自己来开。"} />
+
+建项目的命令为什么要原样写进去？因为里面有版本号。MyGo 还在 <Term k="beta" />，别处抄来的命令常常带着 `@latest`，那样装到的是旧的 0.x 版，和这里讲的对不上（[原因在这篇 How-to](/howto/latest-trap/)）。
+
+它先建项目。第一次要下载并编译 MyGo 的命令行工具，在一台 Apple 芯片的 Mac 上实测大约一分钟，这段时间终端里没什么动静，属于正常。结束时会印出 `Created 倒数日. Next steps:`。
+
+然后是 `go test`。模板自带一个测试，它不开窗口，像用户一样点按钮、打字，再检查界面上的字对不对。最后一行以 `ok` 开头，就是过了。
+
+## 自己开出窗口
+
+开窗口的命令在窗口开着的时候会一直运行。让智能体去跑，它就被占住了，所以这一条你自己来：在终端里按 ⌘N 再开一个窗口，输入 `cd` 加一个空格，把 `mygo-practice` 里的 `days-until` 文件夹拖进去，按回车。然后输入 <Cmd c="go tool mygo dev" />，按回车。它编译出一个开发版的应用并打开，实测时终端里是这样的：
+
+<Reply title="终端里印出来的（实测，照原样；用时每次不同）" code={"  MyGo!!!!! v1.0.0-beta.10  dev\n\n  ○ Finding the signing identity\n  ▲ Signing the development app ad hoc: macOS asks again for its permissions and Keychain items after each build. An Apple Development certificate keeps them; Xcode makes one for an Apple ID, free, in Settings > Accounts > Manage Certificates\n  ○ Building 倒数日 Dev\n  ✓ Built 倒数日 Dev  7.0s\n\n  ➜ Watching for changes"} />
+
+<strong>▲ 开头的那一行是提示，不是报错。</strong>它说的是：你没有 Apple 的开发证书，所以开发版用了一种临时的<Term k="签名" />。照样能开发，不用管它。签名是怎么回事，第 3 课会讲。
+
+<Shot src="days-until/template.png" alt="MyGo 原生界面模板的窗口：标题是倒数日，下面一个写着 Your name 的输入框，一行 Hello!，再下面是减号按钮、一个数字和加号按钮" caption="模板开出来的窗口。图是模板自带的测试画出来的，所以没有窗口的边框；数字是测试里点出来的，你的从 0 开始。" w={480} h={360} />
+
+窗口里有标题、一个写着 **Your name** 的输入框、一行 **Hello!**，还有 **−** 和 **+** 两个按钮夹着一个数字。点一下 **+**，数字加一；在输入框里打个名字，**Hello!** 那一行跟着变。这是 MyGo 模板自带的起步样子，还不是倒数日，下一课就把它改掉。
+
+这条命令还在盯着项目里的文件：文件一变，它就重新编译、重启应用，这叫<Term k="热重载" />，下一课用得上。看够了就退出这个应用，或者在这个终端窗口里按 Ctrl+C，命令就结束了。
+
+<Quiz q="智能体停下来，把一条命令显示给你，等你回答。这时候怎么做最合适？" options={["不看了，直接同意，反正它比我懂", "看一眼这条命令是不是在练习文件夹里做事、和我要的事有没有关系，看不懂就问它", "一律拒绝，命令都由我自己敲"]} answer={2} why="命令是在你的电脑上执行的，所以值得看一眼。你不需要看懂每个字，只要认得出它在哪个文件夹里做事、是不是你要的那件事。问它一句「这是做什么的」，它会解释。" />
+
+<strong>顺手玩一下（可选）</strong>：问智能体「days-until 里每个文件是干什么的，一个文件一句话，先别改任何东西」。不做也不影响下一课。
+
+<Checkpoint id="lesson-1" items={["我在终端里输入 go version，它答出的版本不小于 1.27", "智能体提议运行的命令，我是看过才同意的", "go test 的最后一行是 ok 开头的", "我自己运行 go tool mygo dev，看到了那个窗口，点 + 数字会变"]} />
+
+刚才你没写一行代码，却有了一个真的 MyGo 项目、一次通过的测试和一个开着的窗口。下一课把模板改成倒数日，并且学会一件更要紧的事：怎么知道它真的改对了。今天到这里的话，两个终端窗口都可以关掉，下一课开头会讲怎么回来。
+
+## 不对怎么办
+
+<Q q="终端说 command not found: go。">
+
+电脑上还没有 Go，或者装了但终端找不到它。照[装 Go 这篇](/howto/install-go/)做一遍，再回来输入 `go version`。
+
+</Q>
+<Q q="建项目那一步等了很久，终端像卡住了。">
+
+第一次要联网下载并编译 MyGo 的命令行工具，实测大约 57 秒，第二次只要 4 秒左右。你的电脑和网络不一样，时间也会不一样。等到出现 `Created 倒数日.` 才算结束。
+
+</Q>
+<Q q="建项目时报了一行 error，结尾是 is not empty。">
+
+`days-until` 这个文件夹已经在了，里面有东西，多半是上一次试的时候留下的。MyGo 只肯往新的或者空的文件夹里建项目。让智能体换一个新的文件夹名再建一次，后面凡是写 `days-until` 的地方都换成那个名字。
+
+</Q>
+<Q q="智能体提议的命令里写的是 @latest，或者别的版本号。">
+
+先别同意。告诉它「照我给你的那条命令原样运行，版本号不要改」。已经用别的版本建了项目的话，换一个新的文件夹名重新建，[这篇 How-to](/howto/latest-trap/) 讲了怎么看出自己装到的是旧版。
+
+</Q>
+<Q q="出现了一行 ▲ Signing the development app ad hoc，是不是出错了？">
+
+不是。官方文档写明，电脑上没有 Apple 开发证书时就会有这一行，窗口照样会开。看到 `✓ Built` 才是这一步的结果。
+
+</Q>
+<Q q="我输入了 go tool mygo dev，没有窗口，只有报错。">
+
+先确认这个终端窗口进的是 `days-until`，不是外面的 `mygo-practice`：重新做一遍 `cd` 加拖文件夹，再运行一次。还不行，就把终端里的报错原样复制给智能体，问它是怎么回事。
+
+</Q>
+<Q q="我用的是 Windows 或 Linux。">
+
+本站的步骤只在 Mac 上实测过。官方文档写明 MyGo 也支持 Windows 和 Linux，那两边的准备工作以[官方的入门页](https://mygo.run/zh/docs/getting-started)为准。
+
+</Q>

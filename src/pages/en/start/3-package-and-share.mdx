@@ -1,0 +1,91 @@
+---
+layout: ../../../layouts/Lesson.astro
+lesson: 3
+checked: v1.0.0-beta.10
+tldr: Package Days Until into an app that opens with a double-click from your Applications folder, and be able to explain why it gets blocked when sent to others and which routes exist
+description: "Beginner lesson 3: have the agent package Days Until with go tool mygo build, put it in Applications, then understand why Gatekeeper on macOS blocks it when you send it to someone, and the four ways to get it into other people's hands."
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Reply from "../../../components/Reply.astro";
+import Quiz from "../../../components/Quiz.astro";
+import Checkpoint from "../../../components/Checkpoint.astro";
+
+By the end of this lesson, Days Until sits in your Applications folder next to everything else: it opens with a double-click, with no terminal and no agent.
+
+Getting there takes one request. After that, one more thing is worth understanding ahead of time: the day you send it to a friend, their Mac will most likely refuse to open it. That won't mean you broke something. The second half of the lesson explains why, and which routes you have.
+
+## Packaging takes one request
+
+Up to now, Days Until has been a development version started by `go tool mygo dev`. <Term k="打包" text="Packaging" /> turns the project into a standalone app. Go back to the <Term k="智能体" /> in `mygo-practice` (if you closed the terminal, get back in the way the last lesson's opening describes) and tell it:
+
+<Copy id="l3-build" code={"Days Until is ready to package. Run go test in days-until first, and if it passes, run go tool mygo build. When it's done, tell me three things: which files it made, which folder each one is in, and how big each one is."} />
+
+In our test on an Apple-silicon Mac, the terminal looked like this:
+
+<Reply title="What the terminal printed (in our test, as it appeared; times vary from run to run)" code={"  MyGo!!!!! v1.0.0-beta.10  build\n\n  ○ Compiling darwin/arm64\n  ✓ Compiled darwin/arm64  1.2s\n  ○ Signing Days Until.app\n  ✓ Signed Days Until.app  28ms\n  ○ Creating days-until-0.1.0-arm64.dmg\n  ✓ Created days-until-0.1.0-arm64.dmg  3.9s\n\n  ✓ Built Days Until 0.1.0 in 5.4s\n\n    build/darwin-arm64/\n      Days Until.app                10.3 MB\n      days-until-0.1.0-arm64.dmg     3.3 MB"} />
+
+In Finder, open `mygo-practice/days-until/build/`. The folder inside it holds two things. `Days Until.app` is the app itself. The `.dmg` is a disk image. According to the official docs, opening it shows a window that invites people to drag the app into Applications, which is how most Mac software you download arrives.
+
+Open the `.dmg`, drag Days Until into Applications, then go there and double-click it. <strong>The window opens. This is your app</strong>: you started with an empty folder and wrote no Go, and now it's there like any other software on your computer, ready whenever you click it.
+
+The list is empty, and the items you added in the last lesson aren't there. That's correct. They're still on the side of the development version, Days Until Dev: in our test the two kept their data in separate folders, and neither affects the other. There's one exception. The official docs say that if the code sets the app's name itself, both use the same folder, and in that case a list that still shows the last lesson's items is normal too.
+
+## Why it won't open at your friend's
+
+Look at that output again. One line says `Signed Days Until.app`. <Term k="签名" text="Code signing" /> is a stamp on an app that says who made it. You've never registered an identity with Apple, so by default MyGo applies a temporary signature, called ad hoc, with no name on it.
+
+Macs have a security check called <Term k="门禁" />. As Apple describes it, it checks software that arrives from outside, such as something downloaded or sent by someone: who made it, and has Apple checked it? An ad hoc signature answers neither. MyGo's [official docs](https://mygo.run/docs/distribution) put it this way: apps signed ad hoc run on the Mac that built them, but Gatekeeper blocks them on others. What you packaged yourself didn't arrive from outside, so it opens for you. Send the same file to a friend, and there it did.
+
+<mark><strong>So when your friend can't open it, your app isn't broken and neither is their computer: nobody has vouched for this app, and their Mac did what it's built to do.</strong></mark>
+
+macOS leaves the person using the Mac a way to allow an app, and [Apple's support page](https://support.apple.com/en-us/102445) describes it. That's a decision for the person who received the app, and this site doesn't walk through it.
+
+## Four ways to get it to someone
+
+1. <strong>Use it on your own Mac.</strong> For a small tool you made for yourself, this is usually where it ends. Using it on another Mac of your own counts here too: install Go on that one, copy the project folder over, `cd` into it in the terminal and run `go tool mygo build` yourself, with no agent needed. We worked this out from that sentence in the official docs and haven't tried it on a second Mac. The data you entered doesn't travel with the project.
+2. <strong>Build a browser version and send a link.</strong> `go tool mygo build -platform web` makes a `build/web/` folder, and your friend opens it in a browser with nothing to install. In our test it showed the interface in Chrome, and we didn't test whether data gets saved there. See [build a version that runs in a browser](/en/howto/web-build/).
+3. <strong>If they use Windows, build a Windows version.</strong> Running `go tool mygo build -platform windows/amd64` on a Mac gave us an `.exe` in our test. We haven't run it on Windows. Details are in [build the Windows version on a Mac](/en/howto/windows-build/).
+4. <strong>A Developer ID signature plus <Term k="公证" />.</strong> This is the formal way to give a Mac app to other people: join the Apple Developer Program (paid, and for the terms see [Apple's site](https://developer.apple.com/programs/)), sign with a Developer ID, and have Apple check the app, which is notarization. This site hasn't tested this route. [Sending it to another Mac](/en/howto/share-mac/) covers what you'd need to prepare.
+
+The commonest case is a friend who also has a Mac, and you'd rather not join that paid programme. Try route 2 first. A browser version needs to be put online before it has an address, and the place for that is called static hosting: a service that puts a folder on the web for you and gives you a link. We haven't tested that step, so have the agent lay out the options first:
+
+<Copy id="l3-host" code={"I want to put the build/web/ folder online so a friend can open it from a link. I don't have anywhere to host a web page. Don't do anything yet: tell me which free options exist, what I'd have to sign up for with each, and recommend one. Once I've picked, walk me through it step by step."} />
+
+<Quiz q="You send the packaged Days Until to a friend and their Mac refuses to open it. What's the most likely reason?" options={["The file got damaged on the way, and sending it again will fix it", "The app only has the default ad hoc signature, with no Developer ID signature or notarization, so Gatekeeper blocked it", "Your friend's Mac doesn't have Go installed"]} answer={2} why="Sending it again changes nothing, because it's the same app: no Developer ID signature and no notarization. And running a packaged app doesn't need Go. Only the computer that builds the app does." />
+
+<strong>Just for fun (optional)</strong>: have the agent run `go tool mygo build -platform web`, then ask it what each file in `build/web/` is for. This is only for a look, and the lesson is complete without it.
+
+<Checkpoint id="lesson-3" items={["My build folder has Days Until.app and a .dmg in it", "Days Until is in my Applications folder and opens with a double-click", "I can explain why it gets blocked on someone else's Mac", "I know the four routes and have decided which one is mine"]} />
+
+That's all three lessons. You have a desktop app of your own, a way to check an agent's work, and a clear idea of the routes for getting the app to someone else. Next comes the small tool you actually want: start with [how to tell the agent what you want](/en/guide/3-talk/), and for one specific task, look through the [how-tos](/en/howto/).
+
+## If something's off
+
+<Q q="The packaging step failed with an error.">
+
+Hand the terminal's error to the agent as it is, and have it run `go test` first, then package again once the tests pass. If the tests themselves fail, go back to the last lesson's method and fix that first.
+
+</Q>
+<Q q="The folder inside build isn't called darwin-arm64.">
+
+The name follows the computer. The official docs give the pattern `build/<os>-<arch>/`: on an Apple-silicon Mac it's `darwin-arm64`, and on other machines it's something else. Go by the `.app` and the `.dmg` inside.
+
+</Q>
+<Q q="I want the items I added during development in the installed app.">
+
+The two keep their own data. In our test with the Chinese-named version of the app, 倒数日, the development data was in `~/Library/Application Support/倒数日 Dev/` and the installed app's in `~/Library/Application Support/倒数日/`, each folder named after the app. The easiest fix is to add the items again in the installed app. For where data lives and how to look at it, see [make the app remember things](/en/howto/save-data/).
+
+</Q>
+<Q q="Why is the .dmg called days-until and not Days Until?">
+
+The file names, and the name the system shows, come from the app name recorded in the project's `mygo.json`. In our test the `.app` kept the name as written and the `.dmg` got a lowercase, hyphenated form. The window title and the big heading in the interface aren't taken from there: they're written in the code. To change the name, icon or version, see [this how-to](/en/howto/name-icon/).
+
+</Q>
+<Q q="The Days Until in Applications is an old one. I've had the agent change things since.">
+
+Packaging takes a snapshot, and later changes don't get into it by themselves. Have the agent run `go tool mygo build` again, then drag the new app into Applications to replace the old one.
+
+</Q>

@@ -1,0 +1,84 @@
+---
+layout: ../../layouts/HowTo.astro
+slug: upgrade
+step: 7
+time: 十分钟
+for: 项目钉在一个旧一点的 MyGo 上，现在需要新版里的修正或功能
+checked: v1.0.0-beta.10
+tldr: 让智能体把项目的 MyGo 升到新版、更新自带的技能，并用 vet 和测试确认升级前后都是通过的。
+description: 升级 MyGo 的五步：go get -tool 换掉 go.mod 里钉的版本、install-skills 更新自带的智能体技能、migrate-ui 先预览再写入、mygo vet、go test；每一步实测看到了什么；怎么确认升上去了；测试不过怎么办、怎么换回旧版。
+---
+import Callout from "../../components/Callout.astro";
+import Term from "../../components/Term.astro";
+import Q from "../../components/Q.astro";
+import Copy from "../../components/Copy.astro";
+import Reply from "../../components/Reply.astro";
+
+<Term k="智能体" />照着文档写的代码在你的项目里编译不过，说项目里的 MyGo 没有它要用的那样东西；或者你遇到的毛病，新版的发布说明里写着修了。一查，项目还钉在好几版以前。这时候该升级了。
+
+<mark>升级不是换一个数字就完了：先跑一遍测试留个底，升完再跑一遍，两次都通过，才算升好了。</mark>
+
+先说一句要不要升。一个用得好好的工具，不用追每一版，理由在[完整教程第 7 步](/guide/7-keep-up/)。确实需要新版里的东西，才值得走下面这一趟。
+
+## 跟智能体怎么说
+
+在项目文件夹里打开智能体，把整件事一次交代清楚：
+
+<Copy id="upgrade-ask" code="把这个项目的 MyGo 升到 v1.0.0-beta.10。一步一步来，每一步把终端里的输出给我看：先告诉我现在钉的是哪一版，跑一遍测试；然后升级，更新项目里 MyGo 自带的技能，预览一下有没有要迁移的旧写法（先不要写入），再跑 vet 和测试。升完测试不过的话，停下来把报错给我，不要直接改代码。" />
+
+它是在你的电脑上运行命令的。下面这五条就是它应该提议的全部，都是官方文档里的命令；它提议别的，先问清楚为什么，再决定同不同意。
+
+## 它会做哪五步，你会看到什么
+
+下面的「实测」，是我们在一台 Apple 芯片的 Mac 上，把一个钉在更早一个 beta 上的模板项目升到这一版时看到的。
+
+第一步，换版本。<Term k="模块" />清单 `go.mod` 里钉着项目用的 MyGo，官方文档给的升级命令是这一条：
+
+```sh
+go get -tool github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.10
+```
+
+实测它打印的是这样一行，旧版本号在这里换成了占位：
+
+<Reply code="go: upgraded github.com/egoist/mygo <旧版本> => v1.0.0-beta.10" />
+
+`go.mod` 里也只变了那一行。
+
+第二步，更新技能。`go tool mygo install-skills` 把项目里 `.agents/skills/` 下 MyGo 自带的技能，换成新版带的那一份；实测打印的是 `• Installed skills in .agents/skills`。官方文档提醒：<u>自带的那几个文件会被整个覆盖，你在里面手改过的内容会丢</u>；你另外加的技能和文件不受影响。
+
+第三步，预览迁移。`go tool mygo migrate-ui` 不加别的，只列出它想改哪些文件。项目本来就是用 1.0 的 beta 建的话，实测它只说一句 `nothing to migrate`。它要是真列出了文件，那是项目里还有 1.0 之前的旧写法，这时再让智能体加上 `-write` 运行一次，并把它留下的每一条 `TODO(mygo 1.0)` 处理掉。
+
+第四步，体检。`go tool mygo vet .` 检查原生界面的代码里有没有 1.0 这套写法容易犯的错。实测通过的时候它什么都不打印，没有输出就是好消息。
+
+第五步，测试。`go test` 把项目的测试再跑一遍，实测最后一行是 `ok` 开头的。
+
+## 做完怎么确认
+
+三样都对上，就是升好了：
+
+- 让智能体运行 `go tool mygo version`，打印的是 `mygo 1.0.0-beta.10`。
+- vet 没有输出。
+- 测试的最后一行是 `ok`，和升级前一样。
+
+然后再回到你原本要做的事，把上次没做成的要求重新说一遍。
+
+<Callout type="warn">
+我们试的只是一个没改过的模板项目，从更早的一个 1.0 beta 升上来，一路是通的。你的项目里有智能体写的代码，beta 期间接口还在变，升完编译不过、测试不过都有可能。那不是你做错了，是代码要跟着新接口改，第四、五步就是为了在这时拦住它。
+</Callout>
+
+## 卡住了？
+
+<Q q="升完以后测试不过，或者编译报错。">
+<p>把报错原样交给智能体，让它先说是哪个接口变了、打算怎么改，改完重跑 vet 和测试。官方的<a href="https://mygo.run/zh/docs/ui/migration">迁移指南</a>里逐条写着哪些写法变了，可以让它去读。报错怎么交，看<a href="/howto/build-error/">编译报错了怎么办</a>。</p>
+</Q>
+<Q q="我想换回原来的版本。">
+<p>让智能体用第一步那条命令，把末尾的版本号换成升级前记下的那个，再跑一遍测试。实测这样换回去以后，<code>go tool mygo version</code> 打印的是旧版，测试照旧通过。所以升级前让它先报一下当前版本，是值得的。</p>
+</Q>
+<Q q="智能体想用 @latest 来升级。">
+<p>别同意。Go 的 <code>@latest</code> 不选测试版，会把项目换到 1.0 之前的旧版上去。让它把版本号写明，原因见<a href="/howto/latest-trap/">为什么 @latest 装到的是旧版</a>。</p>
+</Q>
+<Q q="我的项目是网页前端的那种，不是原生界面。">
+<p>这一页的五步是在原生界面的项目里做的。网页前端的项目，命令行工具是作为一个 npm 包装进项目的，升级的办法不一样，本站没有实测过，请照官方的<a href="https://mygo.run/zh/docs/cli">命令行文档</a>来。</p>
+</Q>
+
+升级这件事，说到底是「前后各跑一遍测试」。测试写得越贴近你真正在意的东西，升级就越安心；怎么让智能体把测试写好，在[完整教程第 4 步](/guide/4-check/)。

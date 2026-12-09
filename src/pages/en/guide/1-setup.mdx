@@ -1,0 +1,102 @@
+---
+layout: ../../../layouts/Guide.astro
+step: 1
+checked: v1.0.0-beta.10
+tldr: Have Go and a working agent on your computer, let MyGo's doctor check the machine, and know which of its notes you can ignore.
+description: "What each of the three things does: Go compiles code into an app, the agent writes code and runs commands, and MyGo isn't installed separately because Go fetches it at the version the command names; confirming with go version and mygo doctor; what the check marks, dashes and exclamation marks in doctor's output mean; the Windows and Linux steps were not tested by this site."
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Reply from "../../../components/Reply.astro";
+import Quiz from "../../../components/Quiz.astro";
+import Checkpoint from "../../../components/Checkpoint.astro";
+
+A student wants a timetable of his own: the whole week's classes in it, with today's at the top when it opens. He pastes a command from something he found online into the <Term k="终端" /> (the window where you type commands), presses Enter, and the screen answers with one line: `command not found: go`.
+
+That line means something simple: there's no Go on this computer yet. What it doesn't say is what to install next, how many things, and how to know they went in properly. This step sorts that out.
+
+<mark>You need three things, but only two of them are yours to install: Go and an agent. The third, MyGo, isn't installed separately. The command that creates a project names a version, and Go fetches MyGo to match.</mark>
+
+## What each of the three does
+
+Take the student's timetable. The code is written and the commands are given by an <Term k="智能体" /> (an AI that reads files, edits them and runs commands by itself, such as Claude Code or Codex). The code is turned into an app by <Term k="Go" />. That turning is called compiling: translating code that people and agents can read into a program the computer runs directly. How the window looks and how the <Term k="打包" /> works is up to MyGo, the framework. He doesn't have to learn the insides of any of them. He only has to make sure all three are present.
+
+## First: Go
+
+MyGo's official docs ask for Go 1.27 or later (the repository's README is more specific: 1.27.3 or later). Installing the current stable release from Go's [download page](https://go.dev/dl/) meets that. On a Mac or on Windows you download an installer, double-click it and follow the prompts. The details are in the how-to [Install Go and confirm it works](/en/howto/install-go/).
+
+Once it's installed, open a <strong>new</strong> terminal window, type `go version` and press Enter. On our Apple-silicon Mac it answered with this line:
+
+<Reply title="Output from our test" code="go version go1.27.4 darwin/arm64" />
+
+The number right after `go` is the version, and yours may be newer. The `darwin/arm64` part names the system and the chip. `darwin` is macOS, and on Windows or an Intel machine that part reads differently, which is normal.
+
+## Second: an agent
+
+This site uses Claude Code and Codex as its two examples, so use whichever you have. If you have neither, this is the one of the three that takes longest: the "Before you start" stretch at the top of [beginner lesson 1](/en/start/1-first-window/) walks you from opening a terminal to an agent that answers, so follow that first. For each vendor's details, go by its own site: the [Claude Code docs](https://code.claude.com/docs/en/overview) and the [Codex docs](https://developers.openai.com/codex/cli). You use your own subscription, and pricing is on the vendor's site too.
+
+After that the habit goes like this: make a new, empty folder, go into it in the terminal, then start the agent. What it reads and changes is what's in that folder, so practice in a fresh empty one where breaking things costs nothing.
+
+<Callout type="warn">
+The commands an agent runs really do execute on your computer. So when it proposes one, read it before you approve. If you don't understand a command, ask it "what does this one do?" and say yes only once you know.
+</Callout>
+
+## Third: MyGo, with nothing to install
+
+The official docs put it this way: MyGo's command line tool is itself a Go program, and Go can run it without installing it. So when a project gets created, the command the agent runs looks like this:
+
+```sh
+go run github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.10 init -template native my-app
+```
+
+What follows the `@` is the version, and Go fetches MyGo to match it. In our test the first run took about 57 seconds, because the tool has to be downloaded and compiled first. The second took about 4. Your computer and network differ, so your times will too, and a wait on the first run is normal.
+
+The version has to be spelled out and can't be swapped for `@latest`. The how-to [Why @latest installs an old version](/en/howto/latest-trap/) explains why. One more thing while we're here: according to the official docs, a project with a web frontend also needs Bun (a program that runs the web side's tools), while a native UI project needs Go alone. The beginner lessons use native UI, so there's no Bun to install here.
+
+## Let doctor take a look
+
+With Go and an agent in place, you can ask MyGo itself whether this computer is missing anything. It has a command called `doctor` for exactly that. In your empty folder, tell the agent:
+
+<Copy id="g1-doctor" code="Help me confirm this computer can build MyGo desktop apps. Run go version first, then run go run github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.10 doctor. Both are checks only, so don't create a project yet and don't install anything for me. Afterwards tell me which lines matter for a desktop app and which ones I can ignore." />
+
+In our test `doctor` printed this (only some lines are kept, and one is shortened in the middle):
+
+<Reply title="Output from our test (shortened)" code={`✓ go         go version go1.27.4 darwin/arm64
+✓ bun        1.4.2
+✓ macOS      27.2.1 (WKWebView; macOS 12 or later is required)
+- makensis   not found (optional: the Windows installer, https://nsis.sourceforge.io)
+- codesign   not found (optional: a Developer ID to sign apps for other Macs)
+! xcode      only the command line tools ... (iOS apps need Xcode)
+! android    no SDK (needed for Android apps)`} />
+
+The first time you see an exclamation mark it's easy to assume something failed. Here's how to read the list instead:
+
+- Lines starting with `✓` mean "found". The check mark on the `go` line only says Go was found on the computer. It doesn't compare versions. Whether the version is new enough is what the number from `go version` earlier tells you.
+- Lines starting with `-` are optional things that aren't installed, and the line itself says optional. `makensis` makes Windows installers, for example, and the `codesign` line says there's no certificate for signing apps for other Macs.
+- Lines starting with `!` are reminders: no full Xcode, no Android SDK. The parentheses say those are for iOS and Android apps. Some lines go on to say how to install the thing, and for desktop apps you don't need to follow that.
+- A line starting with `✗` is the one that means something required is missing, and the output then ends with an extra line, `some checks failed`. Hand the `✗` line to the agent exactly as printed.
+
+A few more or fewer lines on yours is normal, since it reports on your computer.
+
+<Quiz q="One line of doctor's output starts with ! and says android no SDK. You only want a timetable app for your desktop. What do you do?" options={["Install the Android SDK first, or later steps will fail", "Nothing: that line is about something only Android apps need", "It means Go is broken, so reinstall Go"]} answer={2} why="Lines starting with <code>!</code> and <code>-</code> are all optional, and the parentheses say what each is for. When something really is missing, the line starts with <code>✗</code>. For a desktop app you can move on <strong>when there is no <code>✗</code> and <code>go version</code> reports a new enough version</strong>." />
+
+That's all three: Go answers with a version, the agent can work in an empty folder, and `doctor` has looked the computer over without reporting a `✗`. Before you build anything, spend ten minutes on how the [two kinds of window](/en/guide/2-two-kinds/) differ.
+
+## Stuck?
+
+<Q q="The terminal says command not found: go.">
+<p>First check whether you reopened the terminal after installing. Go's official install instructions say to close and reopen any open terminals so the new settings take effect. If it still says this afterwards, go through <a href="/en/howto/install-go/">Install Go and confirm it works</a> from the top.</p>
+</Q>
+<Q q="That go run command has been sitting there doing nothing.">
+<p>The first run downloads and compiles MyGo's command line tool. In our test that took about 57 seconds, and a slow network makes it longer. Let it finish. If it ends in an error, hand the error to the agent exactly as printed and ask what went wrong.</p>
+</Q>
+<Q q="I'm on Windows or Linux. Is this step the same?">
+<p>The three things are the same, but this site hasn't done these steps on Windows or Linux. For Go, follow <a href="https://go.dev/doc/install">Go's official install instructions</a>. What else MyGo needs on those systems is in the official <a href="https://mygo.run/docs/getting-started">Getting started</a> page. On Linux, for example, windows that show web pages need extra system components, and for that step follow the official docs. <code>doctor</code> will list what it finds on your system.</p>
+</Q>
+<Q q="Do I need to install Bun?">
+<p>Not on the native UI route. The official docs say a project with a web frontend needs Bun, and a native UI project needs Go alone. The <a href="/en/guide/2-two-kinds/">next step</a> covers the difference.</p>
+</Q>
+
+<Checkpoint id="guide-1" items={["In a new terminal, go version answers with a line that has a version number, 1.27 or later", "My agent starts in a new, empty folder and answers me", "The agent has run doctor, and no line starts with ✗", "I know lines starting with - and ! are optional, and only ✗ means something is missing", "I know MyGo isn't installed separately, and its version is written in the command that creates a project"]} />

@@ -1,0 +1,81 @@
+---
+layout: ../../../layouts/Guide.astro
+step: 0
+checked: v1.0.0-beta.10
+tldr: Tell whether MyGo fits the small tool you have in mind, and know what the official docs cover versus what this site covers.
+description: "What MyGo is: an open-source framework for desktop apps in Go, with windows that show a web page or native UI it draws itself; how someone who doesn't write Go uses it (an agent writes, you describe and check); it suits small tools for yourself and a few people, not products with logins and servers for many strangers; it is still in beta; what the official docs and this site each cover."
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Shot from "../../../components/Shot.astro";
+import Quiz from "../../../components/Quiz.astro";
+import Checkpoint from "../../../components/Checkpoint.astro";
+
+The owner of a small corner shop keeps a notebook under the counter: the few items that sell fast, how many of each are left, and a circle around anything that's nearly gone. After two years the circles are everywhere. What she wants is small. One window on the computer, her items listed line by line, and any line that drops below a number she picks marks itself.
+
+She asked a chat AI, and it gave her a screenful of code right away. But what file that text should be saved as, where it goes, and how it turns into something she can double-click, it didn't say, and she didn't know how to ask.
+
+<mark>MyGo plus an agent covers exactly that gap: you say what you want in plain words, the agent writes the code, runs the commands and checks its own work, and what lands in your hands is an app that opens. The best first project is a small tool for yourself or a few people around you, one that fits in a single window.</mark>
+
+## What MyGo is
+
+[MyGo](https://github.com/egoist/mygo) is an open-source framework for building desktop apps with <Term k="Go" />, which is a programming language and also the toolchain that turns code into an app. Its repository describes itself in one line: desktop apps in Go, with native UI or a web frontend.
+
+Those two kinds of interface are its most important trait. Each window shows one of two things. One is a web page, displayed in the <Term k="webview" /> the operating system already has. The other is <Term k="原生界面" />, which MyGo draws itself and which is written in Go alone. [Step 2](/en/guide/2-two-kinds/) is all about choosing between them, and the three beginner lessons take the native UI route.
+
+A few more things from the official description are worth knowing up front: the finished app is a single Go program of a few megabytes, one computer can build apps for macOS, Windows and Linux, and there are APIs for the things a desktop app should have, such as menus, a tray icon, dialogs and notifications. The official docs also cover phones. This site doesn't.
+
+<Shot src="days-until/days-en.png" w={960} h={660} alt="The window of the practice app Days Until: a text field, a date and an Add button on top, then three items, each with the days left and a Delete button" caption="Days Until, the practice app from the three beginner lessons: one window, two places to type, one list. The shop owner's stock notebook is about this size." />
+
+## You don't write Go, so who does
+
+An <Term k="智能体" /> does. An agent is an AI that reads files, edits them and runs commands by itself, such as Claude Code or Codex. What sets it apart from a chat AI is that it does the work: it writes the code straight into the folder, runs the commands itself, reads the errors and fixes them.
+
+Your part is three things. Say clearly what you want, read each command it proposes before you approve it, and check what it hands back. The commands run on your computer, so don't skip the reading.
+
+This route also works because MyGo gives the agent a handy tool. The official docs say a native UI project comes with a test that clicks buttons and types like a user, without opening a window. So the agent can check itself after every change. In our test on an Apple-silicon Mac, the agent hit two compile errors while writing Days Until. Checks of this kind caught both before any window opened, and it read the errors and fixed them itself.
+
+## What it suits, and what it doesn't
+
+It suits things like these: used by one person or a few people nearby, one window with a few fields and a list, and a purpose you can say in one sentence. A stock notebook, a class timetable, splitting a bill, a reading log all belong here.
+
+What doesn't suit a first project is something meant for many strangers: sign-up and login, a server that keeps everyone's data, someone on the hook when it breaks. The question isn't whether MyGo could do it. That kind of product comes with far more to worry about than one window, and both a beginner and an agent get lost in it easily.
+
+Two more things belong up front.
+
+First, MyGo 1.0 is still in <Term k="beta" /> and ships very often: in the three days from December 7 to 9, 2026, it went from beta.1 to beta.10. Commands and APIs may change, which is why every page here says under its title which version it was checked on. If you need something you can leave untouched for years, it's fine to wait. If you want a small tool for yourself and are happy to learn as you go, it's ready enough.
+
+Second, the app you build opens on your own Mac, but sent straight to someone else's Mac it gets blocked by the system. There are proper ways to share it, and they take more preparation. [Step 6](/en/guide/6-ship/) covers them.
+
+If you can't tell which kind your idea is, ask an agent first, and have it judge without touching anything:
+
+<Copy id="g0-fit" code="I'd like to make [[a stock notebook: how many of each item I have left, with anything below my chosen number marked]], and only I will use it, on one computer. Don't write code yet and don't create any files. Just help me judge: does this work as a one-window desktop tool? Does it need the internet or a login? If any part is too much for a beginner's first project, tell me straight which part to cut first." />
+
+<Quiz q="Which of these three ideas makes the best first MyGo project?" options={["A stock notebook: how many of each item my own shop has left", "An ordering platform for every small shop in town, one account per shop", "A system that must run untouched for years with nobody looking after it"]} answer={1} why="The stock notebook is a small tool <strong>for one person that fits in one window</strong>, which is the size this route handles best. The ordering platform needs accounts, a server, and someone answering to many strangers. And MyGo is still in beta and ships almost daily, so for now it doesn't suit a set-it-and-forget-it job." />
+
+## What the official docs cover, and what this site covers
+
+The [official docs](https://mygo.run/docs) are MyGo's reference manual: each page covers one part of the API, its options and how the platforms differ, with examples in Go code. When your agent needs to look up an API, that's where it should go.
+
+This site is an <strong>unofficial</strong> tutorial with no connection to MyGo's author. It covers only the beginner path the official docs don't lay out: what to install, what to say to the agent, what it should run, what you'll see, and how to tell it worked. Everything written here either comes from the official docs or is something we did ourselves, and we say so where something wasn't tested. For the details of APIs and options, this site always links to the official docs.
+
+By now you should be able to tell whether your idea fits. If it does, the next step is [setting up three things](/en/guide/1-setup/). If you'd rather get a window on screen first, starting at [beginner lesson 1](/en/start/1-first-window/) works too.
+
+## Stuck?
+
+<Q q="I've never written a line of code. Can I really make something?">
+<p>You don't write the code, but three jobs are yours alone: saying clearly what you want, reading the commands it proposes before you approve, and checking what it hands back. An agent doesn't get everything right the first time, so the later steps mostly teach how to make it check itself and what to say when something is off. Practice on Days Until in the three beginner lessons first, where breaking things costs nothing.</p>
+</Q>
+<Q q="Does using MyGo cost money?">
+<p>MyGo itself is open-source software under the MIT license. The agent runs on your own subscription, so see each vendor's site for pricing. If you want to send your app to other people's Macs you'll also meet the Apple Developer Program, and its fee is on Apple's site too. <a href="/en/guide/6-ship/">Step 6</a> explains what it is.</p>
+</Q>
+<Q q="I'm on Windows. Can I follow this tutorial?">
+<p>The official docs say MyGo apps run on macOS 12 or later, Windows 10 and 11, and Linux, and that development isn't limited to a Mac. But the steps on this site were only tested on one Mac. We haven't done the Windows or Linux steps ourselves, so where they come up we only relay the official docs and say so.</p>
+</Q>
+<Q q="What I want needs to be reachable by everyone. Is that a dead end?">
+<p>Shrink it to the version only you use first. If the shop owner's stock notebook someday has to be shared across several branches, that's a different project for a later day. The job of a first project is to teach you the route: say it clearly, make the agent check, package the result.</p>
+</Q>
+
+<Checkpoint id="guide-0" items={["I can say in one sentence what MyGo is: an open-source framework for desktop apps in Go, with windows that show a web page or native UI", "I know the agent writes the code, and I describe, read the commands it proposes, and check the result", "What I want to make is a small tool for myself or a few people nearby, and it fits in one window", "I know MyGo is still in beta, and every page here shows the version it was checked on", "I know API details live in the official docs, and this site is an unofficial beginner tutorial"]} />

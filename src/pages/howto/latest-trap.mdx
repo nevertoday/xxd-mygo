@@ -1,0 +1,67 @@
+---
+layout: ../../layouts/HowTo.astro
+slug: latest-trap
+step: 1
+time: 读 5 分钟
+for: 照着别处的命令建了项目，后面处处对不上
+checked: v1.0.0-beta.10
+tldr: 明白 MyGo 的命令里为什么要写明版本号，能看出自己的项目是不是装到了旧版，并知道该跟智能体怎么说。
+description: Go 的 @latest 不选预发布版本，而 MyGo 1.0 还在 beta，所以 @latest 拿到的是旧的 0.x；官方文档的每条命令都写明版本号；怎么看项目用的是哪个版本（问智能体、看 go.mod、运行 mygo version）；装到旧版以后怎么办；给智能体的一段话。
+---
+import Callout from "../../components/Callout.astro";
+import Term from "../../components/Term.astro";
+import Q from "../../components/Q.astro";
+import Copy from "../../components/Copy.astro";
+import Reply from "../../components/Reply.astro";
+
+建项目的那条命令是从别处抄来的，以 `@latest` 结尾。它顺利跑完，没有一个字的报错，建出来的文件看着也和教程里的一样。可是往下就怪了：智能体照官方文档写出来的代码编译不过，报的错一条比一条看不懂。这不是你哪一步做错了。从第一条命令起，你拿到的就不是同一个 MyGo。
+
+<mark>`@latest` 听起来是「最新的」，可 Go 对它的理解是「最新的正式版」。MyGo 的 1.0 还在 beta，不算正式版，所以 `@latest` 给你的是 1.0 之前的旧版。命令里要写明版本号。</mark>
+
+## 为什么会这样
+
+Go 取一个<Term k="模块" />（Go 里一个项目或一份别人写好的代码的单位）时，`@` 后面写的是要哪个版本。写 `@latest`，只要这个模块出过正式版，Go 就在正式版里挑最新的，名字里带 beta 这类字样的预发布版本不在它的选择里。
+
+MyGo 的 1.0 眼下正是 <Term k="beta" />。我们在 2026 年 12 月 9 日实测：向 Go 问 MyGo 的 `@latest` 是哪个版本，得到的是 `v0.11.1`，而当天官方文档用的是 `v1.0.0-beta.10`。这两个之间隔着一次大改：我们在一台 Apple 芯片的 Mac 上用 `@latest` 建了一个项目来对比，命令照样打印 Created、照样列出下一步，文件名也一样，可是模板里 `main.go` 的写法和 1.0 的完全是两套。所以照 1.0 的文档写的代码，放到这个项目里对不上。整个过程里唯一的线索，是输出中间一闪而过的一行 `go: added github.com/egoist/mygo v0.11.1`。
+
+官方文档的做法是每条命令都把版本号写出来，比如：
+
+```sh
+go run github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.10 init -template native my-app
+```
+
+本站的命令也都这样写，页面标题下面的「核对于」标签写的就是这个版本。MyGo 发版很勤，你读到这里时官方的版本号可能已经更大了，以官方[快速开始](https://mygo.run/zh/docs/getting-started)页面上的那个为准。
+
+## 怎么看自己的项目是哪个版本
+
+最省事的是问智能体。想自己看，有两个地方。
+
+一是项目文件夹里的 `go.mod`。它是这个项目的清单，记着用到的每样东西各是哪个版本，用任何文本编辑器都能打开看。里面有一行以 `require github.com/egoist/mygo` 开头，后面跟着的就是版本。实测用上面那条命令建出来的项目里，这一行是：
+
+<Reply title="实测：go.mod 里的一行" code="require github.com/egoist/mygo v1.0.0-beta.10" />
+
+二是在项目文件夹里运行 `go tool mygo version`，它直接报出这个项目用的命令行工具是哪个版本。实测打印的是 `mygo 1.0.0-beta.10`。
+
+`go.mod` 里的版本是 `v0.` 开头，或者这条命令打印的是 `mygo 0.` 开头（它不带 v，实测旧版项目里是 `mygo 0.11.1`），就是装到旧版了。
+
+## 跟智能体怎么说
+
+不管项目是你建的还是它建的，都可以让它查一遍，顺手把规矩立下：
+
+<Copy id="latest-check" code="查一下这个项目用的 MyGo 是哪个版本：看 go.mod 里 github.com/egoist/mygo 那一行，再运行 go tool mygo version，把两处的原文都告诉我。先只查，不要改任何东西。另外记住一条：以后凡是带 MyGo 版本的命令，都写明 v1.0.0-beta.10，不要用 @latest，因为它取到的是 1.0 之前的旧版。" />
+
+查出来是旧版怎么办，看项目里有没有你舍不得的东西。刚建的、还没改过的项目，最干净的办法是让智能体用写明版本的命令，在另一个新的子文件夹里重新建一个，旧的那个文件夹放着不管就行。已经做了不少东西的项目，走[升级 MyGo](/howto/upgrade/) 那一页的路。
+
+## 卡住了？
+
+<Q q="go.mod 里没有 github.com/egoist/mygo 这一行。">
+<p>先确认你看的是项目文件夹里的那个 <code>go.mod</code>，不是上一层文件夹的。真的没有，这个文件夹多半不是用 MyGo 的 <code>init</code> 建出来的项目。把你当时用的命令原样告诉智能体，让它判断这个文件夹是怎么来的。</p>
+</Q>
+<Q q="智能体自己用了 @latest。">
+<p>它是照通常的习惯写的，多数别的工具这样写没有问题。让它停下，把上面那段话里的最后一句告诉它，再请它查一遍刚才装到的是哪个版本。以后在第一段要求里就写明版本，它就不会自己选了。</p>
+</Q>
+<Q q="官方文档上的版本号比你们这页的新。">
+<p>这是常态，MyGo 在 beta 期间几乎每天发版。新建项目用官方文档上当前的那个版本号；只是那样的话，本站页面上写的输出、文件名可能和你看到的有出入。要不要跟、怎么跟，见<a href="/guide/7-keep-up/">第 7 步</a>。</p>
+</Q>
+
+记住一件事就够了：MyGo 的命令里，`@` 后面写的是一个具体的版本号。下一次看到哪里的命令以 `@latest` 结尾，你就知道该把它换成什么了。

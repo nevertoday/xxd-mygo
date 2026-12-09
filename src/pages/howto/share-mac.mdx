@@ -1,0 +1,65 @@
+---
+layout: ../../layouts/HowTo.astro
+slug: share-mac
+step: 6
+time: 读 8 分钟
+for: 打包好的应用在自己的 Mac 上能开，发到另一台 Mac 上却打不开
+checked: v1.0.0-beta.10
+tldr: 明白应用发到另一台 Mac 上为什么被门禁拦住，并从四条路里选出适合自己情况的那一条。
+description: 门禁（Gatekeeper）检查从外面来的软件；MyGo 默认的临时签名，官方文档说在打包它的那台 Mac 上能跑、别的 Mac 上被拦，实测签名是 adhoc、系统评估为 rejected；四条路：就在自己的 Mac 上用（包括到那台 Mac 上自己打包）、网页版、Windows 版、Developer ID 签名加公证；最常见的情况先试哪条；哪些本站没测过。
+---
+import Callout from "../../components/Callout.astro";
+import Term from "../../components/Term.astro";
+import Q from "../../components/Q.astro";
+import Copy from "../../components/Copy.astro";
+import Reply from "../../components/Reply.astro";
+
+一个人的父母年纪大了，药要分早、中、晚三次吃，老是记不清这一顿吃没吃。他让<Term k="智能体" />做了个吃药打卡：一天三格，吃了点一下。在自己的 Mac 上试了几天，挺好用，就把应用发给了父母。晚上母亲打来电话：下载好了，一点，电脑说打不开。
+
+<mark>应用没有坏。它身上只有打包时默认给的「临时签名」，没有 Developer ID 签名，也没有经过公证，所以发到别的 Mac 上，门禁认不出它是谁做的，就不放行。</mark>
+
+## 门禁在查什么
+
+<Term k="门禁" />的英文名是 Gatekeeper，是 macOS 自带的一道安全检查。按 Apple 自己的[说明](https://support.apple.com/zh-cn/102445)，它查的是从外面来的软件，比如下载的、别人发来的。对 App Store 以外的应用，macOS 看两样：Developer ID <Term k="签名" />，用来确认应用出自一个身份明确的开发者、而且没被人改过；还有 Apple 的<Term k="公证" />，也就是 Apple 检查过、没发现已知的恶意软件。
+
+你的应用这两样都没有。MyGo 的官方文档说，不另外设置的话，<Term k="打包" />用的是临时签名（ad hoc），这样的应用在打包它的那台 Mac 上能跑，到了别的 Mac 上会被门禁拦住。见[构建和分发](https://mygo.run/zh/docs/distribution)。
+
+我们在一台 Apple 芯片的 Mac 上，让系统自带的工具看了练手应用打包出来的 `.app`：
+
+<Reply title="实测，缩短了" code={`Signature=adhoc
+TeamIdentifier=not set
+倒数日.app: rejected`} />
+
+第一行说签名是临时的，第二行说它不属于任何开发者团队，第三行是系统对它的评估：不接受。这个评估是在打包它的那台 Mac 上做的，可应用在那台 Mac 上照样能打开，因为它是在那里做出来的，不算「从外面来的」。我们没有第二台 Mac 可以试，对方屏幕上具体弹出什么字，我们没有见过。
+
+## 四条路
+
+1. <strong>就在自己的 Mac 上用。</strong>对父母那台 Mac 来说，办法是让应用在那台 Mac 上打包出来。那台 Mac 上只要装 Go，不用装智能体：把项目文件夹带过去，打开终端，`cd` 进项目文件夹，自己输入 `go tool mygo build`。装 Go 的办法在[装 Go，并确认装对了](/howto/install-go/)。这条路是从官方文档那句话推出来的，我们没有在第二台 Mac 上试过。
+2. <strong>打成网页版，发一个网址。</strong>父母用浏览器打开一个网址就行，不下载、不安装。要准备的是一个放网页的地方。见[打成网页版](/howto/web-build/)。
+3. <strong>打出 Windows 版。</strong>对方用的是 Windows 才走这条，在你的 Mac 上就能打出来。见[在 Mac 上打出 Windows 版](/howto/windows-build/)。
+4. <strong>Developer ID 签名加公证。</strong>这是把 Mac 应用正式交给别人的办法。要先加入 Apple Developer Program，它是收费的，费用和条件以 [Apple 官网](https://developer.apple.com/cn/programs/)为准。之后在 `mygo.json` 里写上签名用的身份和公证的设置，`go tool mygo build` 会自己完成签名、提交公证、把凭证附到应用上这几步，写法在官方的[构建和分发](https://mygo.run/zh/docs/distribution)。这条路本站没有实测过。走这条路时，Apple 账号的密码由你自己在终端里输入，不要贴给智能体。
+
+对方也用 Mac、你又不想加入开发者计划，这是最常见的情况：先试第 2 条。动手之前，先让智能体把网页版的代价说清楚：
+
+<Copy id="share-mac-web-first" code="我想把这个应用给一位用 Mac 的家人用，不打算加入 Apple 的开发者计划，所以想先试试网页版。先别动手，告诉我两件事：打成网页版以后，哪些功能会和现在不一样；我[[每天点过的那几格]]，在浏览器里关掉再打开还在不在。没验证过的就直说没验证。" />
+
+像吃药打卡这样要记住东西的工具，网页版留不住数据的话，就等下次上门走第 1 条。要发给很多人、长期用，才值得看第 4 条。
+
+macOS 给使用者本人留了放行的入口，Apple 的说明页上有。那是收到应用的人自己的决定，本站不带着做。
+
+## 卡住了？
+
+<Q q="我把 .app 压缩了再发，或者装进 .dmg 再发，行吗？">
+<p>不行，签名还是那个临时签名。压缩包和磁盘映像只是包装，改变不了系统对里面那个应用的判断。</p>
+</Q>
+<Q q="别人发给我的应用，为什么能打开？">
+<p>因为那些应用的作者加入了 Apple Developer Program，用 Developer ID 签了名，并且通过了公证。也就是上面的第 4 条路。</p>
+</Q>
+<Q q="在父母的 Mac 上打包好了，可里面是空的，我之前记的东西呢？">
+<p>数据不在项目文件夹里，不会跟着项目过去。实测练手应用的数据存在每台 Mac 自己的 <code>~/Library/Application Support/</code> 下面、以应用名字命名的文件夹里。新打包的应用在那台 Mac 上从空的开始。</p>
+</Q>
+<Q q="以后我改了应用，父母那边怎么更新？">
+<p>走第 1 条的话，把新的项目文件夹带过去，在那台 Mac 上再运行一次 <code>go tool mygo build</code>。走第 2 条的话，重新打包网页版，再传上去一次。</p>
+</Q>
+
+打包、签名、公证这三件事的来龙去脉，在[完整教程第 6 步](/guide/6-ship/)。

@@ -1,0 +1,76 @@
+---
+layout: ../../layouts/HowTo.astro
+slug: install-go
+step: 1
+time: 十分钟
+for: 第一次打开终端，电脑上还没有 Go
+checked: v1.0.0-beta.10
+tldr: 装好 Go，在终端里输入 go version 得到一行带版本号的回答，并且版本是 1.27 或更新，够 MyGo 用。
+description: 从 Go 官网下载安装器装 Go（Mac、Windows），Linux 照 Go 官方的安装说明；装完重开终端，用 go version 确认；怎么读那一行输出，版本要 1.27 或更新；Windows 和 Linux 的步骤本站没有测过，只转述 Go 官方页面。
+---
+import Callout from "../../components/Callout.astro";
+import Term from "../../components/Term.astro";
+import Q from "../../components/Q.astro";
+import Cmd from "../../components/Cmd.astro";
+import Reply from "../../components/Reply.astro";
+import Tabs from "../../components/Tabs.astro";
+
+第一次打开<Term k="终端" />（打字下命令的那个窗口）的人，最常见的开头是这样的：照着教程贴了一条 `go` 开头的命令，回车，屏幕上说找不到 `go`。这不是你敲错了，是电脑上还没有 <Term k="Go" />。Go 是把代码变成应用的那套工具，MyGo 的应用靠它来编译，所以它得先在。你不用学它，装上就行。
+
+<mark>装 Go 只有三个动作：从 Go 官网下载安装器，照提示装完，然后新开一个终端问它一句版本。最容易漏的是「新开」这两个字。</mark>
+
+## 装
+
+下载的地方只认 Go 官网的[下载页](https://go.dev/dl/)，页面最上面是当前的稳定版。完整的步骤在 Go 官方的[安装说明](https://go.dev/doc/install)（英文），下面是照它概括的。Windows 和 Linux 上我们没有试过。
+
+<Tabs id="go-os" items={[["mac", "Mac"], ["win", "Windows"], ["linux", "Linux"]]}>
+<div slot="mac">
+
+下载页上 Mac 的安装器有两个，文件名都以 `.pkg` 结尾。Apple 芯片的 Mac 选标着 ARM64 的，Intel 芯片的选标着 x86-64 的。不知道自己是哪种，点屏幕左上角的苹果菜单，点 **关于本机**，看里面写的芯片。
+
+打开下载的文件，照提示一路装完。Go 的官方说明写着，安装器把 Go 放进 `/usr/local/go`，并且替你把它加进终端找命令的路径里，所以不用自己再配置什么。
+
+</div>
+<div slot="win">
+
+下载页上 Windows 的安装器文件名以 `.msi` 结尾。打开它，照提示装完。Go 的官方说明写着，装完以后要把开着的命令提示符窗口都关掉再重开，安装器做的设置才生效。
+
+</div>
+<div slot="linux">
+
+Linux 上不是安装器，而是下载一个压缩包，再照 Go 官方的[安装说明](https://go.dev/doc/install)里 Linux 那一栏做。那几条命令需要管理员权限，其中一条会先删掉旧的 Go，本站不照抄，请以官方页面为准，一条一条看明白再运行。
+
+</div>
+</Tabs>
+
+## 确认装对了
+
+把开着的终端窗口都关掉，<strong>新开</strong>一个。Mac 上按 ⌘ + 空格，输入「终端」（英文系统是 Terminal），回车，出来一个只有几行字、光标在闪的窗口，就是它；Windows 上，Go 的官方说明是点开始菜单、输入 `cmd`、回车。然后输入这一条，回车：
+
+<Cmd c="go version" />
+
+在我们那台 Apple 芯片的 Mac 上，它回的是：
+
+<Reply title="实测的输出" code="go version go1.27.4 darwin/arm64" />
+
+这一行要看的只有中间那一段：`go` 后面紧跟的 `1.27.4` 是版本号。MyGo 的官方文档要求 Go 1.27 或更新的版本，仓库的 README 写的是 1.27.3 以上，所以你看到的数字不比这个小就行，比它新没有问题。最后的 `darwin/arm64` 是系统和芯片，Windows 上、Intel 芯片的电脑上这一段不一样，属于正常。
+
+再往后，MyGo 自己也会替你查一次：[第 1 步](/guide/1-setup/)里让智能体运行的 `doctor`，第一行查的就是 Go。不过那一行的对勾只说明找得到 Go，不比较版本，版本还是以这里的 `go version` 为准。
+
+<Callout type="tip">
+已经有智能体的话，这一步也可以交给它确认：「运行 go version，告诉我版本够不够 MyGo v1.0.0-beta.10 用。」安装器那一步还是你自己来：装系统级的东西时电脑可能会问你要密码，这件事不该交给别人。
+</Callout>
+
+## 卡住了？
+
+<Q q="装完了，终端还是说 command not found: go。">
+<p>多半是这个终端窗口在装 Go 之前就开着。Go 的官方说明写着，装完要重开终端，新的设置才生效。把所有终端窗口关掉，新开一个再试。还不行，就重新运行一遍安装器，留意它有没有报错。</p>
+</Q>
+<Q q="go version 答出来了，可是版本比 1.27 旧。">
+<p>说明电脑上有一个早先装的 Go。到 Go 官网的<a href="https://go.dev/dl/">下载页</a>下载当前的稳定版，再装一遍，然后新开终端重新问一次。还是旧的那个，就把 <code>go version</code> 的输出交给智能体，请它只查不改，先说清楚电脑上有几个 Go、终端用的是哪一个。</p>
+</Q>
+<Q q="版本号后面那一段和你们的不一样。">
+<p>那一段写的是系统和芯片。<code>darwin</code> 是 macOS，<code>arm64</code> 是 Apple 芯片这一类。你的电脑不一样，这一段就不一样，不影响往下做。</p>
+</Q>
+
+Go 装好了，三样东西里就有了第一样。回到[第 1 步](/guide/1-setup/)接着装智能体，再让 `doctor` 查一遍这台电脑。

@@ -1,0 +1,99 @@
+---
+layout: ../../../layouts/Guide.astro
+step: 4
+need: You've done the three starter lessons and have a MyGo project an agent built
+checked: v1.0.0-beta.10
+tldr: Have the agent hand you three pieces of evidence you can read after every change, namely the test result, the vet result and a picture of the interface, so you know whether it's right without reading code.
+description: How to know the agent got it right when you can't read Go. Tests built on examples whose answers you can work out (ui.NewTester clicks and types without a window), go tool mygo vet for mistakes specific to native UI, and a picture of the interface drawn by a test. What tests and vet each catch, what passing and failing look like, and what the three can't prove.
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Reply from "../../../components/Reply.astro";
+import Quiz from "../../../components/Quiz.astro";
+import Checkpoint from "../../../components/Checkpoint.astro";
+import Shot from "../../../components/Shot.astro";
+
+A freelance designer does the same sum for every quote: how many pieces of work, how many hours each, times her hourly rate, added up. She had an <Term k="智能体" /> build a quote calculator with MyGo. The agent said "done", a window opened, and it looked the part.
+
+She still doesn't dare use it. If the total is wrong, a wrong quote goes to a client, and she's the one who looks careless. She can't read a line of the code. Why should she believe "done"?
+
+<mark>You don't have to read code. Have the agent hand you three things you can read after every change: the test result, the vet result and a picture of the interface.</mark>
+
+## First: tests, built on examples you can work out
+
+A test is a small extra piece of code the agent writes just to check the app. MyGo's <Term k="原生界面" /> makes this easy. The official docs say `ui.NewTester` runs the interface without a window, finds buttons and fields by their text, clicks and types like a user, and reads what the interface shows. See the official [Testing](https://mygo.run/docs/ui/testing) page.
+
+What the tests check is your call. You can't read the code, but you can work out the answer:
+
+<Copy id="g4-examples" code="Add a few tests to the quote calculator. They should really fill in numbers and click buttons in the interface, then read the total it shows. Use this example: three pieces of work, [[4 hours, 2.5 hours and 6 hours]], at [[80]] an hour, and the total should read [[1000]]. Add one more: with nothing filled in, the total reads 0. When you're done, run go test and paste the last few lines exactly as printed." />
+
+`go test` is Go's own test command, and it's in the hints MyGo prints when it creates a project. When everything passes, the last line starts with `ok`. In our test on an Apple-silicon Mac, the first run in a new project had to compile (turn the code into a program that can run) and took about 8 seconds, while the tests themselves took under a second. For the practice app, Days Until, the last line of a pass looks roughly like this, and the seconds at the end differ on every run:
+
+<Reply title="Illustration: the last line of a pass" code={"ok  \tdao-shu-ri\t0.5s"} />
+
+A failure looks different. We deliberately made Days Until count one day too many and ran the tests again:
+
+<Reply title="Terminal output (from our test, shortened)" code={"--- FAIL: TestLeft … = \"还有 17 天\", want \"还有 16 天\""} />
+
+That run used the Chinese version of the app. After `want` is what the test expected (16 days left). Before it is what the app actually gave (17). You don't need the rest. Recognising `ok` and `FAIL` is enough.
+
+## Second: vet, for a different kind of mistake
+
+Some mistakes compile, open a window and look fine at first glance. One example: a number in the interface that was read once when the window opened and never follows the value afterwards. The official docs say `mygo vet` runs Go's own vet and then checks native UI code for mistakes of this kind. See the [CLI reference](https://mygo.run/docs/cli).
+
+The command is `go tool mygo vet .`. In our test it printed nothing when all was well, so silence means it passed. When something is wrong, it names the file, the line and the problem. We deliberately put a read-once number in the Days Until title:
+
+<Reply title="Terminal output (from our test, shortened)" code={"main.go:120:52: a.days.Get() reads a signal in a view's body, which runs once: …\nerror: 1 native UI issue(s)"} />
+
+You don't have to follow that message. Hand the whole thing to the agent, and it knows what to change.
+
+## The two don't check the same thing
+
+We broke the same practice app in three ways to see which check caught what:
+
+- Code that breaks the language's rules and won't compile: tests and vet both stopped and pointed at the same line.
+- One day too many in the count: the tests said `FAIL`, and vet said nothing. It doesn't know your arithmetic.
+- A number in the interface read only once: vet flagged it. The Days Until tests include the same check, so they flagged it too.
+
+So run both, and make sure the tests contain examples you supplied.
+
+<Quiz q="The quote total is wrong, but the code compiles and the window looks normal. Which of the three is most likely to catch it?" options={["Vet, because it checks native UI for mistakes", "The tests, because they contain an example whose answer you worked out", "The picture, because a wrong total is obvious at a glance"]} answer={2} why="Vet checks how the interface is written. <strong>It doesn't know your arithmetic.</strong> When we made Days Until count one day too many, vet printed nothing and the tests said <code>FAIL</code>. In a picture the total is just a number, and you can't tell it's wrong unless you do the sum again yourself." />
+
+## Third: a picture
+
+The tests say the total is 1000. Where it sits and whether the text is squeezed together is not their business. The official docs say a tester can render its last frame to an image (`tt.Image()`), so the agent can draw one in a test and hand it to you. No window opens, and you just look at the file. This picture of Days Until was made that way:
+
+<Shot src="days-until/days-en.png" w={960} h={660} alt="The Days Until interface: a text field, a date and an Add button at the top, then three rows that read 5 days left, 16 days left and 23 days left" caption="The practice app, Days Until. This isn't a screenshot: a test drew it." />
+
+How to ask for a picture, and for one each in light and dark, is in the how-to [See the interface without opening a window](/en/howto/window-picture/).
+
+## Make it hand over all three, every time
+
+Asking each time gets tiring, so say it once when you start:
+
+<Copy id="g4-standing" code="From now on in this project, after every change, run the tests and go tool mygo vet . yourself, and tell me it's done only when both pass. Include three things in your reply: the last line of the test output, whether vet printed anything, and where the picture of the interface drawn by a test is. If one of them didn't pass, say so plainly and don't call it done." />
+
+<Callout type="warn" title="What the three can't prove">
+The agent wrote the tests, and they only check the examples in them. Cases you never gave it haven't been checked. The picture isn't the real window either: in our test the date field in the picture read 12/9/2026, which is the tester's format, while the real window follows the system's region. So the last step is still yours. Open the app and enter that example by hand.
+</Callout>
+
+Next, what a desktop app can have beyond its window: [menus, tray, dialogs, notifications](/en/guide/5-desktop/).
+
+## Stuck?
+
+<Q q="It says the tests pass, but I never saw a line with ok.">
+<p>Ask it to paste the last few lines of <code>go test</code> exactly, not a summary. Only a line starting with <code>ok</code> counts. In our test we also saw <code>ok</code> followed by <code>(cached)</code>: the code hadn't changed, so Go reused the previous result. That's a pass too.</p>
+</Q>
+<Q q="The tests say FAIL. Did it break something?">
+<p>It's good news: the mistake was caught before you relied on the app. Give the agent everything from <code>--- FAIL</code> to the last line, and have it say what went wrong before it changes anything. If the code won't even compile, see <a href="/en/howto/build-error/">What to do when the build fails</a>.</p>
+</Q>
+<Q q="Everything passes, but when I try it by hand the total is still wrong.">
+<p>Then the case you tried isn't in the tests. Tell the agent the numbers you entered and the answer you worked out, and have it add a test that fails first, then fix the code until that test passes too. From then on, every change gets checked against that case.</p>
+</Q>
+<Q q="Vet printed nothing at all. Did it even run?">
+<p>In our test, printing nothing is exactly what a pass looks like. If you're unsure, ask the agent to paste the command it ran together with the empty output below it.</p>
+</Q>
+
+<Checkpoint id="guide-4" items={["I gave the agent an example whose answer I can work out, and it became a test", "I've seen the last line of go test start with ok", "I know that no output from go tool mygo vet . means it passed", "I've received a picture of the interface drawn by a test, and opened it", "I entered that example in the app by hand and got the answer I worked out"]} />

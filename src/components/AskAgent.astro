@@ -1,0 +1,21 @@
+---
+// 每页末尾：卡住了，一键复制一段话贴给自己的智能体，让它先看做到了哪一步、再说下一步怎么办。
+// 网站没有后端，也不需要：读者手上就有智能体，跟它把话说清楚正是这个站教的本事。文字在 src/data/ui.js 的 askAgent。
+import { langOf } from "../data/nav.js";
+import { ui } from "../data/ui.js";
+import { fmt } from "../l10n/load.js";
+interface Props { title: string; tldr?: string }
+const T = ui(langOf(Astro.url.pathname)).askAgent;
+const copy = ui(langOf(Astro.url.pathname)).copy.copy;
+const url = (Astro.site ? Astro.site.href.replace(/\/$/, "") : "") + Astro.url.pathname;
+const { title, tldr = "" } = Astro.props;
+const prompt = fmt(T.prompt, { title, url, tldr }).split("\n").filter((l) => tldr || !l.includes("{tldr}")).join("\n");
+---
+<details class="xxd-collapse askagent" data-checks={T.checks}>
+  <summary>{T.summary}</summary>
+  <p>{T.lead}</p>
+  <div class="xxd-code-block copy-block">
+    <div class="xxd-code__head">{T.title}<button class="xxd-btn" data-variant="ghost" data-size="xs" data-copy-target="#askagent-text code" aria-label={copy}><i data-xxd-icon="Copy" data-size="14"></i>{copy}</button></div>
+    <pre class="xxd-code" id="askagent-text" tabindex="0"><code data-lang="text">{prompt}</code></pre>
+  </div>
+</details>

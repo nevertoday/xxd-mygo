@@ -1,0 +1,86 @@
+---
+layout: ../../../layouts/Guide.astro
+step: 5
+need: You've done the three starter lessons and have a small MyGo tool that opens a window
+checked: v1.0.0-beta.10
+tldr: Know six things by name (menus, a tray icon, dialogs, notifications, global shortcuts, start at login), decide whether your tool needs each, and ask the agent for them one at a time.
+description: What a desktop app can have beyond its window. Menus and their shortcuts, a tray icon, system dialogs, notifications, global shortcuts and start at login, with what each one is, what the official docs say and how the systems differ. How to decide whether your tool needs them, how to ask the agent, and how to check things that live outside the window. Everything here comes from the official docs and was not tested by us.
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Reply from "../../../components/Reply.astro";
+import Quiz from "../../../components/Quiz.astro";
+import Checkpoint from "../../../components/Checkpoint.astro";
+
+An office worker had an <Term k="智能体" /> build a focus timer: a stretch of focus, then a break. The timing works. The trouble shows up in use. As soon as she starts working, her documents cover the window, and when time is up nothing tells her. To pause, she first has to dig the window out.
+
+What she wants is something she sees every day: one more small icon in the row at the top of the screen, a reminder that pops up when time is up, and one key to start. She just doesn't know what those things are called, so she can't ask the agent for them.
+
+<mark>Beyond its window, the system gives a desktop app a few more places to live: menus, the tray, dialogs, notifications, global shortcuts and start at login. How they're written isn't your job. If you can name one and say when it should appear, you can have the agent add it.</mark>
+
+<Callout type="warn" title="We haven't tested anything on this page">
+Everything below reports what the official docs say. We haven't tried it on a real machine, and the differences between systems are passed on from the docs as well. MyGo is still in <Term k="beta" />, so have the agent check the official docs before it starts.
+</Callout>
+
+## Six things to know by name
+
+<strong>Menus</strong> are the row of words at the top of the screen (Mac) or the top of the window (Windows, Linux). On a Mac the menu bar belongs to the app, which gets a default one until it sets its own. On Windows and Linux menu bars belong to windows, and there's none by default. A menu item can have a keyboard shortcut, written like `CmdOrCtrl+N`: Command on a Mac, Control elsewhere. The menu that appears on a right-click is a menu too.
+
+<strong>The tray</strong> is the small icon in the Mac menu bar, or in the notification area on Windows and Linux. If it has a menu, a click shows it. One thing to watch: a tray icon doesn't keep the app running, and the app still quits when its last window closes. Also, on Linux a desktop without a matching panel shows no tray icons. Both of these are on the official [Menus and the tray](https://mygo.run/docs/menus) page.
+
+<strong>Dialogs</strong> are the system's own small windows: pick a file, choose where to save, ask "really delete this?", report an error.
+
+<strong>Notifications</strong> are the reminders the system pops up on an app's behalf. macOS shows notifications only for apps built as an app bundle (the ones `mygo dev` and `mygo build` make both count), and the first one asks the user whether to allow them. Linux goes through the desktop's notification service, and Windows shows notification-area balloons.
+
+<strong>Global shortcuts</strong> are keys that work even while the app is in the background, for example one press to bring it to the front. Registering fails when the shortcut is already taken.
+
+<strong>Start at login</strong> means the app opens by itself after you log in. The official advice is to offer it as a setting, so the person using the app decides. On macOS 13 and later it needs the packaged app, and the system's settings list it and can turn it off.
+
+The last four are on the official [Desktop APIs](https://mygo.run/docs/native) and [application](https://mygo.run/docs/app) pages, which also cover the clipboard, a badge on the Dock icon, keeping the computer awake and more. Look them up when you need them.
+
+## Do you need it? Ask yourself one question
+
+"When this happens, am I looking at this window?"
+
+If you are, build it into the window, and you need none of the six. If you aren't, that's when they come in. At the moment the timer runs out she's looking at a document, so she needs a notification. She wants to glance at the time left whenever she likes, so she needs the tray. Her hands are on the keyboard and she doesn't want to find the window, so she needs a global shortcut. Dialogs and start at login can wait.
+
+The other way round, a tool you open, use once and close needs none of them. Each one you leave out is one less thing to check.
+
+<Quiz q="She wants the timer to keep counting in the tray after she clicks the window's close button. Is it enough to tell the agent “add a tray icon”?" options={["Yes, an app with a tray icon doesn't quit", "No, she also has to say that closing the window should only hide it, not quit", "No, the tray only exists after packaging"]} answer={2} why="A tray icon doesn't keep the app running, and <strong>the app quits when its last window closes</strong>. To stay in the tray after the window is closed, the window has to be hidden instead of closed. If you don't say that, the agent may not think of it for you." />
+
+## What to say to the agent
+
+Ask for one thing at a time, check it, then ask for the next. The tray first, for example:
+
+<Copy id="g5-tray" code="Add a tray icon to the focus timer with three menu items: [[Start, Pause, Quit]]. When I click the window's close button, only hide the window and keep the timer counting. The app should really quit only when I choose Quit from the tray menu. Before you start, read the page of MyGo's official docs about menus and the tray, and tell me what will differ on Mac, Windows and Linux. When it's done, tell me how to verify it by hand." />
+
+That request has three parts: what you want, what counts as right, and how you'll get to see it. Keep the sentence about reading the docs first, because the differences between systems are all on that page.
+
+## Checking things that live outside the window
+
+The tray, notifications and shortcuts are outside the window, so a picture drawn by a test doesn't show them. That means checking in two halves.
+
+The timing itself still goes to the tests. The tester's clock is virtual and can be moved forward directly (`tt.Advance`), so testing a 25-minute focus session doesn't mean waiting 25 minutes. See the official [Testing](https://mygo.run/docs/ui/testing) page.
+
+The half outside the window you can only check by hand. Open the app yourself: press ⌘N in the terminal for a second window, `cd` into the project folder and type `go tool mygo dev`, then click the tray icon, press the shortcut and wait for a notification. The agent's window stays free, so you can tell it right away when something looks wrong. Start at login has to wait until after packaging.
+
+To make the app remember things, see the how-to [Make the app remember things](/en/howto/save-data/). The next step covers [packaging, signing and distribution](/en/guide/6-ship/).
+
+## Stuck?
+
+<Q q="No notification ever shows up.">
+<p>On a Mac the first notification makes the system ask whether you allow them. If you said no then, or turned them off later in System Settings, they can't be shown, and the step that shows one returns an error. Have the agent display that error, then look up this app under notifications in System Settings.</p>
+</Q>
+<Q q="I added a tray icon, but the app still quits when I close the window.">
+<p>A tray icon doesn't keep the app running. Tell the agent "when I click the close button, hide the window instead of closing it, and quit only from the tray menu".</p>
+</Q>
+<Q q="The global shortcut does nothing.">
+<p>Registering fails when the shortcut is already taken. Have the agent tell you why when registering fails, then pick a less common key combination.</p>
+</Q>
+<Q q="Are these still there in the browser version?">
+<p>No. The official <a href="https://mygo.run/docs/ui/browsers">Native UI in browsers</a> page spells it out: application menus, trays, notifications, global shortcuts and file dialogs have nothing in a browser to stand for them.</p>
+</Q>
+
+<Checkpoint id="guide-5" items={["I can say what menus, a tray icon, dialogs and notifications are", "I've used the question “when this happens, am I looking at the window?” to decide whether my tool needs them", "I know a tray icon doesn't keep the app running, and staying in the tray means hiding the window", "I know a test's picture doesn't show things outside the window, so I have to open the app and look"]} />

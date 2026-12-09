@@ -1,0 +1,365 @@
+{
+  "groups": {
+    "先认识这几样": "Meet these first",
+    "窗口里是什么": "What's in the window",
+    "做和查": "Building and checking",
+    "打包和分发": "Packaging and sharing"
+  },
+  "entries": {
+    "go": {
+      "title": "Go",
+      "one": "Go is a programming language, and also the set of tools that turns code into an app. MyGo apps are written in it and built with it, so your computer needs it installed, but you don't need to learn it.",
+      "like": "Think of the oven in your kitchen. You don't have to know how to knead dough or judge the heat: someone else prepares the dough, and all you need is an oven at home that you know is plugged in. On this route the agent prepares the dough and Go is the oven. It bakes the code the agent wrote into an app you can open with a double-click.",
+      "here": [
+        "Go's own site calls it an open-source programming language supported by Google ([go.dev](https://go.dev/)). For you it's closer to a tool: once the agent has written the code, Go compiles it, which means translating it into a program the computer can run directly. MyGo's command line tool is a Go program too, and the docs say Go runs it without installing it ([Getting started](https://mygo.run/docs/getting-started)). So on this route ==Go is the only developer tool you install by hand==. The installers are at [go.dev/dl](https://go.dev/dl/), and [Install Go and confirm it works](/en/howto/install-go/) walks through it.",
+        "The version has to be recent. The official install notes say Go 1.27 or later (the repository README says 1.27.3 or later), and if you install the current release from the Go site you don't have to think about the difference. A native UI app needs Go and nothing else, while an app with a web-page window also needs Bun. One more thing worth knowing in advance: the first MyGo command you run is slow, because Go has to download MyGo and compile it once. In our test on an Apple-silicon Mac the first run took about 57 seconds and the second about 4. Yours will differ."
+      ],
+      "myths": [
+        "\"I have to learn Go before I can build anything with MyGo.\" You don't. The whole premise of this site is that you don't write Go: the agent writes the code, and you say clearly what you want, read what it proposes to run, and confirm the result is right. This site doesn't teach a single line of Go syntax.",
+        "\"I installed Go a while ago, so I'm set.\" Check the version first: have the agent run `go version`, and the number should be 1.27 or later. An older one won't do. The check mark on the Go line of [doctor](/en/wiki/doctor/) only means Go was found. It doesn't compare versions."
+      ]
+    },
+    "module": {
+      "title": "Module (go.mod)",
+      "one": "A module is Go's unit for one project: a folder plus a list called go.mod that records what the project is called and the exact version of everything it uses.",
+      "like": "Picture a recipe that's written out in detail. It doesn't just say flour and butter, it says how many grams of each and which kind. With that recipe, a different cook in a different kitchen still ends up with the same dish. go.mod is that ingredient list for a project, so on another computer, or six months from now, it still uses the same versions of everything.",
+      "here": [
+        "Go's documentation says a module is identified by a module path, which is declared in a go.mod file together with information about the module's dependencies ([Go Modules Reference](https://go.dev/ref/mod#modules-overview)). A dependency is code someone else wrote that your project uses, and MyGo is one of your project's dependencies. In a project made from the native UI template, `mygo init` writes this list for you. Next to it sits go.sum, which holds checksums. Go's own commands maintain both files, so neither you nor the agent edits them by hand. In our test, creating the project with `-name \"倒数日\"` turned the module's name into the pinyin `dao-shu-ri`. If you see that name in an error later, it means your project.",
+        "The part that matters most to you: a native UI project also records MyGo's command line tool in go.mod (Go calls this a [tool](https://go.dev/doc/modules/managing-dependencies#tools)). So when you run `go tool mygo dev` or `go tool mygo build` inside the project folder, you get the version the list pins, and it doesn't quietly change because MyGo shipped another release today ([The mygo CLI](https://mygo.run/docs/cli)). Changing the version takes an explicit request: the docs give a `go get` command with the new version spelled out, which you hand to the agent. The command and the steps are in [Upgrade MyGo](/en/howto/upgrade/)."
+      ],
+      "myths": [
+        "\"I have to write go.mod myself.\" You don't. It's there from the moment the project is created, and Go's commands change it when you upgrade. You only need to know what it's for, so that when the agent says it's going to change go.mod, you understand it's touching the project's ingredient list.",
+        "\"Running `go tool mygo` in my project uses the newest MyGo.\" It doesn't. It uses the version pinned in go.mod. That's a good thing: a project that packaged fine last month still packages today. For when an upgrade is worth it, see [step 7 of the full guide](/en/guide/7-keep-up/)."
+      ]
+    },
+    "agent": {
+      "title": "Agent",
+      "one": "An agent is an AI helper that reads files, edits them and runs commands by itself, like Claude Code or Codex. On this route it writes the Go code, and you don't.",
+      "like": "Think of a tradesperson you've hired to work in your home. You say you'd like a row of shelves on this wall, and the measuring, drilling and fixing are their job. But before drilling they show you where the holes will go, and they start only once you nod. They do the work, it's your home, so you look at each step.",
+      "here": [
+        "Compared with an AI in a chat window, what an agent adds is doing things. It creates and edits files in your project folder, runs commands in a terminal (the window where commands are typed), and reads the results to decide what to do next. When you build a small tool with MyGo, one round goes roughly like this: you say what you want in plain words, it creates the project, writes code and runs the tests, then tells you what it built and how to open it. One thing needs saying up front: ==those commands run on your own computer, so read what it proposes before you approve==. You don't have to understand every line. But if it wants to delete something, asks for your password, or wants to install something the tutorial never mentioned, stop and ask it why.",
+        "MyGo doesn't include an agent. This site uses Claude Code and Codex as its examples: the practice app in our test was written by Claude from MyGo's docs, and we haven't tried other agents one by one. The subscription is your own, and for how to sign up and what it costs, see each vendor's site ([Claude Code](https://claude.com/product/claude-code), [Codex](https://openai.com/codex/)). This site doesn't quote numbers. A project created by MyGo carries notes written for agents, called [agent skills](/en/wiki/agent-skill/), and [How to word the first prompt](/en/howto/first-prompt/) covers how to open the conversation."
+      ],
+      "myths": [
+        "\"Once MyGo is installed, I have an AI that writes for me.\" Not yet. MyGo is a framework for making apps, and there's no AI inside it. You install and sign in to an agent separately, on your own subscription.",
+        "\"It said it's done, so it's done.\" Don't take its word alone. Have it run the tests and hand you a picture of the interface. You can read both without reading code, and [step 4 of the full guide](/en/guide/4-check/) shows how."
+      ]
+    },
+    "mygo": {
+      "title": "MyGo",
+      "one": "MyGo is an open-source framework for making desktop apps in the Go language. A window can hold a web page, or native UI that MyGo draws itself.",
+      "like": "Think of a kit of prefabricated parts for a small house. The wall panels, door frames, windows and the plumbing and wiring hookups are already made, so the builder doesn't start by firing bricks. You tell the builder (here, the agent) what kind of cabin you want, and they put it together from the kit. What the kit saves is the work every app has to redo: how to open a window, add a menu, package the result.",
+      "here": [
+        "The first line of the official README is \"Desktop apps in Go, with native UI or a web frontend\". Each window shows one of two kinds of interface: a web page in the system's own [webview](/en/wiki/webview/), or [native UI](/en/wiki/native-ui/) that MyGo draws on the GPU, and one app can use both. Beyond the window, it also handles the things only desktop apps have, such as menus, a tray icon, dialogs and notifications, and the packaging and code signing at the end ([official docs](https://mygo.run/docs)). The code lives at [github.com/egoist/mygo](https://github.com/egoist/mygo) under the MIT license.",
+        "Two things are easy to mix up. First, MyGo isn't software you download and install with a double-click. Its command line tool is a Go program, and once Go is installed, one command with a version in it runs it directly. So \"installing\" on this site really means installing Go. Second, the official docs are an API reference written for developers who know Go. This site is an unofficial beginner tutorial with no connection to MyGo's author. It covers how someone who doesn't write Go has an agent build a small tool with it, and the three beginner lessons all take the native UI route. Whether it fits what you want to make is the subject of [step 0 of the full guide](/en/guide/0-what/)."
+      ],
+      "myths": [
+        "\"MyGo is an AI tool that generates apps automatically.\" It isn't. There's no AI in MyGo. It's the material and the tools in your [agent](/en/wiki/agent/)'s hands, and the automatic part is the agent you bring.",
+        "\"This is MyGo's official site.\" It isn't. The official docs are at [mygo.run/docs](https://mygo.run/docs). This site only says what the docs state and what our own test showed, and it doesn't speak for the author. Questions about MyGo itself belong in MyGo's own repository."
+      ]
+    },
+    "beta-version": {
+      "title": "Beta version",
+      "one": "A beta is a test release before the final one. MyGo 1.0 is still in beta and ships often, so commands and APIs may change. That's why the commands here that create or upgrade a project spell out a version, and every page says which version it was checked on.",
+      "like": "Picture a small restaurant during its soft opening. The food is already good to eat, but the menu changes every few days: one dish is renamed today, another is cooked differently tomorrow. Regulars cope by remembering which day's menu they ordered from, instead of asking for \"whatever's newest\".",
+      "here": [
+        "This site is currently checked on `v1.0.0-beta.10`. In the three days from December 7 to 9, 2026, MyGo went from beta.1 to beta.10, so by the time you read this there's very likely a newer one. That's fine. The version a project uses is recorded in its [go.mod](/en/wiki/module/) and doesn't change by itself, and the \"Checked on MyGo …\" badge under each page title tells you which version that page's steps were run on. If a command from the tutorial behaves differently for you, compare those two versions first.",
+        "The trap people hit most is `@latest`. Go's documentation says latest selects the highest available release version, and picks a pre-release only when there are no release versions at all ([Go Modules Reference](https://go.dev/ref/mod#version-queries)). A beta is a pre-release, so in our test asking for latest returned v0.11.1, an earlier version with different APIs, and not the 1.0 beta. Every command in the official docs spells out the version, and this site does the same. [Why @latest installs an old version](/en/howto/latest-trap/) shows how to tell whether you ended up on an old one."
+      ],
+      "myths": [
+        "\"Beta means it doesn't work yet.\" That's not what it means. Beta says the commands and APIs may still change. In our test the whole route, from creating a project through running the tests to packaging, worked on an Apple-silicon Mac. It's just that what works today may need rewording a few versions on.",
+        "\"Writing `@latest` is the easy option and always gets the newest.\" It's the opposite. While MyGo has no final 1.0 release, it takes you to an old 0.x. Write the full version, the way the official docs do."
+      ]
+    },
+    "native-ui": {
+      "title": "Native UI",
+      "one": "Native UI is an interface that MyGo draws itself on the GPU, written in Go alone: no HTML, no JavaScript, and the window starts no webview.",
+      "like": "Say you want a picture on your wall. One way is to hang a television and show a photo of the picture on it. That's a web-page window: first you need the television, then the content. The other way is to paint straight onto the wall. That's native UI: there's no television in between, and the picture is simply on the wall.",
+      "here": [
+        "The official docs say this kind of interface is written with MyGo's `ui` package and drawn by MyGo on the GPU, and because the window starts no webview it opens at once and uses little memory. It suits tools, settings, utilities and apps that must start instantly, while rich documents and existing web code belong in a [web-page window](/en/wiki/webview/) ([Native UI](https://mygo.run/docs/ui)). For someone who doesn't write code there's one more practical benefit: this kind of project needs Go and nothing else, with no Bun to install, so there's the least to set up. The three beginner lessons take this route.",
+        "The first window of a project made from the native UI template has a title, an input box that says \"Your name\", a line that says \"Hello!\" and a counter with minus and plus buttons (from our test). The project comes with a test that runs without opening a window, so the agent can check its own work right after changing the interface. See [tester](/en/wiki/tester/). How the interface is put together and how it follows the data are the jobs of the [view](/en/wiki/view/) and of [signals](/en/wiki/signal/). For choosing between the two kinds of window, see [step 2 of the full guide](/en/guide/2-two-kinds/)."
+      ],
+      "myths": [
+        "\"Native UI means the system's own buttons and input boxes.\" It doesn't. \"Native\" here means it doesn't go through a web page: MyGo draws the interface, and the buttons and inputs are its own. So for what it really looks like, trust the picture the agent hands you and the window you open.",
+        "\"If I choose native UI, this app can never show a web page.\" It can. The docs say one app can have windows of both kinds, so you can have the agent add a web-page window later."
+      ]
+    },
+    "webview": {
+      "title": "Webview (web-page window)",
+      "one": "A webview is the part of the operating system that shows a web page inside an app's window. A MyGo web-page window uses it to put a web page in the window as the interface.",
+      "like": "Imagine a browser with no address bar and no tabs, set into a window. What you see is a web page, except it isn't in your browser, it's in your app's own window. You don't have to bring this \"browser\" along, because every computer's system already has one.",
+      "here": [
+        "The official README lists which one each system uses: WKWebView on macOS, WebView2 on Windows and WebKitGTK on Linux. The page can be built with any web tools, and it calls Go code through a client that MyGo generates, which is called [bindings](/en/wiki/binding/). Run `mygo init` with no options and this is the kind of project you get, one with a web frontend. It needs a few more things than a native UI project: Bun, to run the frontend's tools; on Windows 10 the WebView2 Runtime (Windows 11 includes it); and on Linux, GTK and WebKitGTK ([Getting started](https://mygo.run/docs/getting-started)).",
+        "To be clear, this site has not tried the web frontend template. Everything above comes from the official docs, and we haven't seen it with our own eyes. The beginner lessons chose [native UI](/en/wiki/native-ui/) because it needs the least installed. When is a web-page window the right choice? When you already have a web version of the thing, or when the interface is long illustrated text and other content a browser handles best. For choosing, see [step 2 of the full guide](/en/guide/2-two-kinds/), and for the details of web-page windows, read the official [frontend](https://mygo.run/docs/frontend) page."
+      ],
+      "myths": [
+        "\"A web-page window needs an internet connection.\" It doesn't. The docs say packaging builds the frontend first and embeds it in the app. The window shows a page the app carries with it, not one fetched from the internet.",
+        "\"With a web-page window, a whole browser gets stuffed into my app.\" It doesn't. MyGo uses the webview the system already has and doesn't bring another."
+      ]
+    },
+    "view": {
+      "title": "View",
+      "one": "A view is a function (a named piece of code) in native UI. It runs once as the window opens and makes the elements in the window, such as the title, the input boxes and the buttons.",
+      "like": "Think of setting a stage before the show. Before the curtain goes up, the crew puts the table, the chairs and the scoreboard in place once. Nobody tears the stage down and rebuilds it every minute during the performance. The only thing that changes is the number on the scoreboard. The view is that one time the stage is set.",
+      "here": [
+        "Here's how the official docs put it: a view is a plain function that runs once, as the window opens, and makes elements. The elements last as long as the window, and nothing runs again for every frame ([Native UI](https://mygo.run/docs/ui)). So how does the text on screen change? Through [signals](/en/wiki/signal/): the places that show a value follow that value, and everything else stays put.",
+        "You don't need to know how to write a view, but you'll meet the word in three places. One is the project's `main.go`, which the docs say holds the app's state, its view and its window. Another is the agent's replies, such as \"I added a delete button to the view\", which means there's one more thing on screen. The third is the checking tool: among the common mistakes `mygo vet` looks for is making elements outside a view. When you see a note like that, paste it to the agent as it is. See [vet](/en/wiki/vet/). A view can also be tested without opening a window. See [tester](/en/wiki/tester/)."
+      ],
+      "myths": [
+        "\"Every time the interface changes, the view runs again from the top.\" It doesn't. It runs once when the window opens, and every later change is driven by signals. That's also why the docs list reading a signal directly in a view's body among the mistakes vet checks for.",
+        "\"I have to understand the view's code to know whether the interface is right.\" You don't. Have the agent draw a picture of the interface from a test, and look at the picture. [See the interface without opening a window](/en/howto/window-picture/) shows how."
+      ]
+    },
+    "signal": {
+      "title": "Signal",
+      "one": "A signal is a small box in native UI that holds a value that changes. When the value changes, the parts of the interface that show it update by themselves.",
+      "like": "Think of the electronic price tags on a supermarket shelf. Nobody walks around with a pen changing them one at a time: a number is changed in the back office, and every tag showing that price switches to the new one. The signal is the number in the back office, and the text on screen is the tags.",
+      "here": [
+        "The official docs put it as \"state is signals\": a signal holds a value that can be read and changed. When a signal changes, only the places that read it run again, and only what they change is laid out and painted again ([Native UI](https://mygo.run/docs/ui)). Parts that edit a value, such as an input box or a checkbox, are attached straight to a signal: when you type in the box, that signal is what you change.",
+        "Take the practice app, Days Until. Its code has three signals: the things in the list, the name being typed in the input box, and the chosen date. You click add, the list signal changes, and the list in the window gains a row. Nobody \"refreshes\" the interface. You won't write signals, but recognizing the word helps. The agent will say things like \"I added a signal to hold this value\", and build errors mention names like `ui.Signal`. We ran into one in our test. Paste it to the agent as it is, and see [What to do when the build fails](/en/howto/build-error/)."
+      ],
+      "myths": [
+        "\"A signal is a network signal, or a notification from the system.\" It's neither. It's only the box behind the interface that holds a value, and it has nothing to do with the network or with notifications.",
+        "\"Putting a value in a signal saves it.\" It doesn't. A signal makes the interface follow the value while the window is open. Whether the value is still there after you quit and reopen the app is a separate matter: the app has to write its data to the [user data directory](/en/wiki/user-data/)."
+      ]
+    },
+    "binding": {
+      "title": "Bindings (a page calling Go)",
+      "one": "Bindings are the channel through which the page in a web-page window calls Go code: MyGo generates a TypeScript client from the Go code, and the page calls through it. Only projects with a web frontend have them.",
+      "like": "Think of the order slip between a restaurant's dining room and its kitchen. Guests order in the dining room (the web page), and the kitchen (Go) cooks. The menu is printed from what the kitchen can make today, and when the kitchen adds a dish, the menu is reprinted and the dish is on it. The dining room can't place an order for something that isn't on the menu.",
+      "here": [
+        "The official docs say the frontend calls Go through bound services: you hand MyGo a Go value, and the page can call the methods it exposes. `mygo generate` turns them into a TypeScript client, so a wrong name or type on either side is caught when the code is compiled ([Calling Go from the frontend](https://mygo.run/docs/bindings)). In a project made from the default template that client is `src/mygo.ts`, and `mygo dev` keeps it up to date.",
+        "The same page has a sentence that matters more to you: this is how web pages reach Go, while native UI is Go already, calls your code directly and needs none of this. So if you followed the beginner lessons and have a [native UI](/en/wiki/native-ui/) project, you can set this entry aside for now. Knowing it exists is enough. This site hasn't tried the web frontend template either, so everything here comes from the official docs."
+      ],
+      "myths": [
+        "\"My native UI project has no `mygo.ts`. Did I miss an install step?\" You didn't. A native UI project has no web page, so it doesn't need this client.",
+        "\"`src/mygo.ts` is an ordinary file I can edit by hand.\" It's generated. The docs mark it \"generated\" right next to its name, and the next generation overwrites it. If the page needs to call one more thing, have the agent change the Go side, and the client is regenerated to match."
+      ]
+    },
+    "live-reload": {
+      "title": "Live reload (mygo dev)",
+      "one": "Live reload means keeping the app open while it's being developed: when the code is saved, MyGo rebuilds and restarts it, and if the new build fails to compile, the previous window keeps running.",
+      "like": "Picture a tailor who keeps you standing at the mirror during a fitting. Every stitch they change, you see in the mirror right away, without taking the garment off, packing it up and trying it at home each time. And if one stitch goes wrong, you're still wearing the previous version. You're never suddenly left with nothing on.",
+      "here": [
+        "In a native UI project the command is `go tool mygo dev`. The docs say it builds a development version of the app and starts it, then rebuilds and restarts it whenever you (really, the agent) edit the Go code, the configuration, the icon or a resource. A build that fails to compile keeps the previous one running, and quitting the app or pressing Ctrl+C in the terminal stops it ([Getting started](https://mygo.run/docs/getting-started)). We tried it for a short while on an Apple-silicon Mac. The first build took about 7 seconds. After changing one word and saving, a line starting `✓ Rebuilt` appeared about 2 seconds later and the window replaced itself. After a deliberate mistake, the terminal printed the failing line and said \"The previous build keeps running\", and the old window was still there.",
+        "Three things are worth recognizing in advance so they don't alarm you. The development app has \"Dev\" after its name, \"倒数日 Dev\" in our test, and it keeps its data apart from the real app, so whatever you type while developing never ends up in the real one. At startup you may see a line marked ▲ saying it signed the development app with an ad hoc [signature](/en/wiki/code-signing/). That's a note, not an error. And `mygo dev` holds on to the terminal it runs in. So you run this command yourself in a second terminal window, which leaves the agent's window free for you to keep talking to it, and you press Ctrl+C when you've seen enough. If all you want is to know what the interface looks like, you don't have to start it at all. See [tester](/en/wiki/tester/)."
+      ],
+      "myths": [
+        "\"If the code is wrong, the window crashes and what I typed is gone.\" Not because of a compile error. When the new build doesn't compile, both the docs and our test show the previous one staying open, waiting for a save that does compile.",
+        "\"Live reload means no restart.\" MyGo's way is in fact a restart: the old build quits, then the new one starts, and the docs say this keeps the two from holding the same files at once. It just does this for you, and the new window comes back where the old one was."
+      ]
+    },
+    "tester": {
+      "title": "Tester (tests without a window)",
+      "one": "The tester is MyGo's testing tool for native UI. Without opening a window it clicks buttons, types and reads the text on screen the way a user would, and it can draw the interface as a picture.",
+      "like": "Think of a rehearsal with no audience. The curtain stays down and the seats are empty, yet the actors walk through every move: come in, sit down, hand something over. If a step doesn't work, you find out in rehearsal and not in front of an audience on opening night.",
+      "here": [
+        "In code it's called `ui.NewTester`. The docs say it runs a [view](/en/wiki/view/) without a window, as fast as a unit test: it lays out and paints frames in memory, finds elements by their text or label, and clicks, types, scrolls and presses keys ([Testing](https://mygo.run/docs/ui/testing)). A project made from the native UI template comes with one such test file, `main_test.go`, and `go test` runs it. In our test the template's own test passed: on an Apple-silicon Mac the first run took about 8 seconds because it had to compile, and the test itself took under a second. The practice app, Days Until, has three tests: one checks that the days are counted right, one uses the tester to click add and delete, and one uses the tester only to draw pictures and is skipped unless you ask for them.",
+        "For someone who doesn't read code it's the most useful thing here, for two reasons. First, ==the agent can prove by itself that clicking add really put a new row in the list==, and you only check that the terminal ends with ok. Second, it can render the last frame as an image. Every picture of an app window on this site was made that way, and none is a screenshot. One small difference to know when you look at such a picture: in our test the date in the picture's date input was in the US style, like `12/9/2026`, while in a real window that input follows your system's region format. So a difference between the two is normal. For getting the agent to hand you a picture, see [See the interface without opening a window](/en/howto/window-picture/)."
+      ],
+      "myths": [
+        "\"The tests passed, so the app is fine.\" A test proves only the things it tests. If the agent wrote a test that clicking add gives one more row, that much is right. What it didn't test, such as what happens when you pick a date in the past, is still unknown. Whatever you care about, say so and have it tested too.",
+        "\"This kind of test opens a window and clicks around by itself.\" It doesn't open one. Everything happens in memory and nothing pops up on screen, so the agent can run it again and again."
+      ]
+    },
+    "vet": {
+      "title": "vet (a health check)",
+      "one": "vet is a checking command in MyGo: it runs Go's own vet, then looks for common mistakes in native UI code. When there's nothing wrong, it prints nothing.",
+      "like": "Think of running through a list before you leave the house: keys, phone, windows, stove. It doesn't check how well today's errands will go, only the few things everyone tends to forget. If all is well the list doesn't praise you. You just walk out the door.",
+      "here": [
+        "The command is `go tool mygo vet .`. The docs say it runs Go vet and then checks native UI code for the common mistakes of the 1.0 model, such as reading a [signal](/en/wiki/signal/) directly in the body of a [view](/en/wiki/view/), or making elements outside a view. When it finds something, the command ends with a failure status ([The mygo CLI](https://mygo.run/docs/cli)). In our test both the template and Days Until passed, and passing looks like no output at all.",
+        "It isn't the same thing as the tests, so run both. Tests check whether the feature works: you clicked add, did a row appear? vet checks whether the code is written in a way that will bite later: some code compiles, yet the interface doesn't change when it should. In our test the agent hit two compile errors while writing Days Until, and these two checks stopped both before any window opened. Have the agent run them after every change. [Step 4 of the full guide](/en/guide/4-check/) shows how."
+      ],
+      "myths": [
+        "\"I ran vet and the terminal shows nothing. Did it even run?\" It did. No output is its way of passing. For extra confidence, have the agent tell you the status the command ended with.",
+        "\"vet passed, so I can skip the tests.\" You can't. vet knows a fixed set of common mistakes and has no idea what your app is supposed to do. If \"3 days left\" comes out as \"4 days left\", only a test will catch it."
+      ]
+    },
+    "doctor": {
+      "title": "doctor (check the machine)",
+      "one": "doctor is a MyGo command that checks whether this computer has what MyGo needs, and lists the optional tools as well.",
+      "like": "Think of going through a packing list before a long trip, a list with two columns: \"must bring\" and \"bring if useful\". Without your documents you can't leave. Without an umbrella you still go on a sunny day. What doctor prints is a list split the same way, and the main thing is to see which column a line is in.",
+      "here": [
+        "The docs say it checks the development machine: Go, Bun and the platform's webview (the last two are needed only by projects with a web frontend), plus the tools of optional features, such as NSIS for Windows installers and Developer ID identities for signing macOS apps ([The mygo CLI](https://mygo.run/docs/cli)). Inside a project you run `go tool mygo doctor`, and [step 1 of the full guide](/en/guide/1-setup/) shows how to run it before you have a project. It checks, and it doesn't install anything for you.",
+        "It scares beginners more than anything else because the output has exclamation marks. The table below shows the marks we saw in our test on an Apple-silicon Mac. That machine had Go and Bun, only the Xcode command line tools and not the full Xcode, no Android developer tools and no Apple developer certificate, so there were two `-` lines and two `!` lines. Building and packaging desktop apps worked all the same. So look first for any line starting with `✗`: that is the mark for something really missing. Leave the `-` and `!` lines until you need that feature, for example distributing to other Macs. And know the limit of a check mark: on the Go line it only means Go was found, not that the version is new enough. For that, use `go version`."
+      ],
+      "list": [
+        [
+          "`✓`",
+          "Found. The check mark on the Go line doesn't compare versions, so use `go version` for that"
+        ],
+        [
+          "`✗`",
+          "Something required is missing, and the output ends with a line saying `some checks failed`. Hand that line to the agent as it is. It never appeared on our test machine"
+        ],
+        [
+          "`-`",
+          "Not found, but optional. In our test these were `makensis` (for the Windows installer) and the `codesign` line (which says there is no Developer ID)"
+        ],
+        [
+          "`!`",
+          "A note, also optional. In our test these were `xcode` (needed only for iOS apps) and `android` (needed only for Android apps)"
+        ]
+      ],
+      "listTitle": "The four marks in the output",
+      "listHead": [
+        "Mark",
+        "Meaning"
+      ],
+      "myths": [
+        "\"There are exclamation marks, so my setup is broken and I have to clear them all.\" You don't. In our test all four lines marked `-` or `!` were optional, and none of them affects making a desktop app. The only lines that need action start with `✗`.",
+        "\"doctor will install what's missing.\" It won't. It only checks and reports. If Go is missing, install it yourself with [Install Go and confirm it works](/en/howto/install-go/)."
+      ]
+    },
+    "agent-skill": {
+      "title": "Agent skills",
+      "one": "Agent skills are notes MyGo puts in the project for the agent to read: where it's easy to go wrong when maintaining this app, and how to test. They live in the project's `.agents/skills/` folder.",
+      "like": "Picture the \"how we do things here\" booklet left on the bench for a new hire's first day: which machine has which quirks, which step goes wrong most often, how to check your own work at the end. The booklet isn't for customers, but whether the new hire has read it makes a big difference to what they produce.",
+      "here": [
+        "The docs say projects from both templates include a skill called `mygo-maintenance`, in `.agents/skills/mygo-maintenance/`, with guidance on element lifetimes, stable identity, threading and testing when maintaining the app ([The mygo CLI](https://mygo.run/docs/cli)). When we created a project from the native UI template, the folder held two skills, `mygo-maintenance` and `mygo-native-modules`, each with a `SKILL.md`. You don't need to understand those terms. They're written for the agent.",
+        "Two things to know. First, the files being there doesn't mean your agent will read them: we only confirmed the files exist, and we haven't tested whether each agent reads this folder by itself. The safe move is to say so before work starts and have it read the notes in that folder first. [Have your agent read MyGo's bundled skills](/en/howto/agent-skills/) has the wording. Second, the skills follow MyGo's version. After an upgrade, `go tool mygo install-skills` replaces the project's skills with the ones bundled in the new version. The docs state that it overwrites the bundled files, including any edits you made to them, while other skills and extra files of your own are kept."
+      ],
+      "myths": [
+        "\"Skills are a tutorial for me, and I have to understand them first.\" They aren't. They're written for the agent and are full of things to watch for when writing code. Your part is only to remind the agent to read them.",
+        "\"Anything I want the agent to remember, I'll write into `SKILL.md`.\" Don't put it in MyGo's bundled files, because the next `install-skills` overwrites them. Have the agent save your requirements in a separate file. The docs say other skills and extra files are preserved."
+      ]
+    },
+    "mygo-json": {
+      "title": "mygo.json (the app's business card)",
+      "one": "mygo.json is the configuration file in a native UI project. It records the app's name, identifier and version, and when you package, MyGo names the app and the install files from it.",
+      "like": "Think of a business card: it says what you're called and how to find you. The card isn't you, but it's what people use to recognize you and save your details. mygo.json is the card the app hands to the system.",
+      "here": [
+        "Three fields matter most, and the docs explain them like this. `name` is the name of the app's files and the name the system shows, on the app itself, in menus and on the installer. `identifier` is a label shaped like a domain name written backwards. Systems use it to key the app's preferences and permissions, so don't change it once the app is released. `version` is the version number ([Building and distributing](https://mygo.run/docs/distribution)). The icon by default is `resources/icon.png` in the project, a square PNG, ideally 1024×1024. All the fields are on the official [Configuration](https://mygo.run/docs/configuration) page.",
+        "We tested what happens with a Chinese name. Creating the project with `-name \"倒数日\"` gave a `name` of \"倒数日\", an `identifier` converted to pinyin, `com.example.daoshuri`, and version `0.1.0`. After packaging, the `.app` and the `.exe` carried the Chinese name \"倒数日\", while the `.dmg` file was named in pinyin, `dao-shu-ri-0.1.0-arm64.dmg`. Seeing those pinyin names in the folder doesn't mean something went wrong: the docs say that where a file name has to be plain ASCII, Chinese characters are converted by their reading. To change the name, icon or version, tell the agent. See [Change the name, icon and version](/en/howto/name-icon/)."
+      ],
+      "myths": [
+        "\"Once I change the name in mygo.json, it changes everywhere in the app.\" Not everywhere. The file names and the name the system shows come from mygo.json, and in our test the `.app` and `.dmg` were renamed after packaging again. But the window title and the large heading in the interface were written into the code when the project was created, and they don't follow. Have the agent change them too.",
+        "\"A rename only changes the sign over the door, and nothing else is affected.\" Your data may be. The docs say the folder where the app keeps its data follows the app's name, and if the code sets a name of its own, it follows that one. We haven't tested whether old data is still found after a rename, so before you rename, have the agent say which case your project is and what it plans to do with the old data. See [user data directory](/en/wiki/user-data/)."
+      ]
+    },
+    "user-data": {
+      "title": "User data directory",
+      "one": "The user data directory is the folder the system gives each app to keep its own data in. Your app still has your entries after you quit and reopen it because it wrote them here.",
+      "like": "Think of the row of mailboxes in the lobby of an apartment building. Each household has one, sorted by door number, so letters don't go astray. You don't nail up your own when you move in, because the building already reserved a slot. The app is the tenant, and its data goes in its own box without getting mixed up with another app's.",
+      "here": [
+        "The docs list where this folder is on each of the three systems, shown in the table below. The folder is named after the app and is created on first use ([The application](https://mygo.run/docs/app)). An app doesn't store anything there automatically: for it to remember something, the agent has to write the part that saves it. [Make the app remember things](/en/howto/save-data/) has the wording.",
+        "Take the practice app, Days Until. In our test it saved the things you added in a file called `days.json`, which on macOS is in `~/Library/Application Support/倒数日/`. The first time the packaged app opened, it also wrote a `window-state.json` in the same folder, which records the window's position. The development version, \"倒数日 Dev\", uses a different folder, `倒数日 Dev`. In our test the two were separate, so the packaged app opens with an empty list the first time. The docs name one exception: if the code sets the app's name itself, the development and packaged versions share a folder. One more case needs its own mention: once the app is built as a [browser version](/en/wiki/wasm/), we haven't tested whether data is kept in the browser."
+      ],
+      "list": [
+        [
+          "macOS",
+          "`~/Library/Application Support/<app name>`"
+        ],
+        [
+          "Windows",
+          "`%AppData%\\<app name>`"
+        ],
+        [
+          "Linux",
+          "`~/.config/<app name>` (under `$XDG_CONFIG_HOME` if that's set)"
+        ]
+      ],
+      "listTitle": "Where it is on each system (official docs)",
+      "listHead": [
+        "System",
+        "Location"
+      ],
+      "myths": [
+        "\"The data is inside the app, so if I send the .app to my family, my entries go with it.\" They don't. The data is in this folder outside the app, and what you send is only the app itself, which opens empty for them. It works the other way too: package again and swap in a new .app, and your existing data is still there.",
+        "\"The test entries I typed while developing will show up in the real app.\" Not for the practice app: the development version has \"Dev\" added to its name and a data folder of its own, and in our test the two stayed apart. The exception is a project whose code sets the app's name itself, where the two share a folder."
+      ]
+    },
+    "build": {
+      "title": "Packaging (mygo build)",
+      "one": "Packaging turns the project into an app that opens with a double-click and can be handed to someone else. In MyGo it's one command, `mygo build`: it compiles the code, then puts together the output for each system in the project's `build/` folder.",
+      "like": "Think of boxing up a dish you cooked. You can eat it straight from the pan, but you can't carry the pan out the door. Put it in a box, close the lid, write the name on it, and now it's a meal that travels. The code in the project folder is the food in the pan, and the packaged app is the box.",
+      "here": [
+        "In a native UI project the command is `go tool mygo build`. The docs say it does these things: compiles a production version of the app, links in the name, identifier and version from the configuration, places the result in `build/<os>-<arch>/`, and signs what it can ([Building and distributing](https://mygo.run/docs/distribution)). With no options it packages only for the system of the computer you're on: an `.app` and a `.dmg` on a Mac, an `.exe` and an installer on Windows, an executable and several kinds of package on Linux. The name and version come from [mygo.json](/en/wiki/mygo-json/).",
+        "We tested this on an Apple-silicon Mac. Packaging the template app took about 14 seconds and gave an `.app` of 9.9 MB and a `.dmg` of 3.2 MB. Building Days Until for universal Mac, Windows and the browser in one go took about 28 seconds. Those numbers are from that one machine, and yours will differ. The `.app` opens with a double-click on that Mac. ==Packaging only means the app has been made. Whether someone else can open it is a separate question==: the default is an ad hoc [signature](/en/wiki/code-signing/), and the docs say such an app runs on the Mac that built it while [Gatekeeper](/en/wiki/gatekeeper/) blocks it on others. [Step 6 of the full guide](/en/guide/6-ship/) shows how to think about the two separately."
+      ],
+      "myths": [
+        "\"It packaged without errors, so I can send it to anyone.\" Not yet. It opens on your own Mac. Sent straight to someone else's, Gatekeeper blocks it. For the routes that work, read [Sending it to another Mac: why it gets blocked](/en/howto/share-mac/) first.",
+        "\"Packaging touches my code. What if it breaks something?\" The output all goes into the `build/` folder, apart from the code. If you don't like the result, have the agent change the code and package again."
+      ]
+    },
+    "dmg": {
+      "title": ".app and .dmg",
+      "one": "Packaging on macOS gives you two things. The `.app` is the app itself and runs when you double-click it. The `.dmg` is a disk image with that `.app` inside, meant for handing to someone else to install.",
+      "like": "The `.app` is like a piece of furniture that's already assembled: put it down and use it. The `.dmg` is like the carton it ships in: the person who receives it opens the carton, carries the furniture indoors, and can put the carton away. The furniture is what you want, but for moving it, a sealed carton is handier than bare furniture.",
+      "here": [
+        "The docs put it this way: `mygo build` makes an app bundle, signs it, and puts it in a disk image whose window invites users to drag the app to Applications ([Building and distributing](https://mygo.run/docs/distribution)). In the Finder an `.app` looks like a single icon, but it's a bundle: the program, the icon and the resource files the app ships with are all inside.",
+        "In our test on an Apple-silicon Mac, packaging for that machine alone put the output in `build/darwin-arm64/`: `倒数日.app` at 10.3 MB and `dao-shu-ri-0.1.0-arm64.dmg` at 3.4 MB. A universal Mac build goes to `build/darwin-universal/`, and its `.dmg` name has no `-arm64`. The `.dmg` is named in pinyin plus the version, for the reason given in the [mygo.json](/en/wiki/mygo-json/) entry. For your own use, double-click the `.app`, or drag it into Applications. To give it to someone else, the `.dmg` is usually what you pass along. But what it's wrapped in doesn't decide whether they can open it. That depends on the [signature](/en/wiki/code-signing/) and on [notarization](/en/wiki/notarization/)."
+      ],
+      "myths": [
+        "\"The .dmg is the app, and double-clicking it runs the app.\" It isn't. Double-clicking a `.dmg` only opens the carton, and the `.app` inside is the app. Once the `.app` is in Applications, the `.dmg` is no longer needed.",
+        "\"If I send it inside a .dmg, the system won't block it.\" That isn't what lets it through. The system looks at who signed the app inside and whether it was notarized, and the wrapping has nothing to do with it."
+      ]
+    },
+    "code-signing": {
+      "title": "Code signing",
+      "one": "Code signing puts a stamp on an app that says who made it and whether anyone changed it afterwards. The system uses that stamp to decide whether to let it run. MyGo's default is an ad hoc signature, which carries no developer identity anyone can look up.",
+      "like": "Think of the seal and the sender's signature on a parcel. An unbroken seal means nobody opened it on the way, and a signature that can be traced means there's someone to go to if something's wrong. An ad hoc signature is like writing \"me\" on the seal yourself: you recognize it, of course, but once the parcel is in someone else's hands, nobody can look up who \"me\" is.",
+      "here": [
+        "Apple's explanation: code signing is performed by the developer with a Developer ID certificate issued by Apple, and verifying that signature proves to the user that the software hasn't been tampered with since it was signed. Apps distributed outside the App Store need a Developer ID signature and Apple's [notarization](/en/wiki/notarization/) to run under the default Gatekeeper settings ([App code signing process in macOS](https://support.apple.com/guide/security/app-code-signing-process-sec3ad8e6e53/web)). A Developer ID certificate requires membership in the [Apple Developer Program](https://developer.apple.com/programs/). For what that costs, see Apple's site. This site doesn't quote numbers.",
+        "On MyGo's side the docs are direct: apps signed ad hoc, the default, run on the Mac that built them, but [Gatekeeper](/en/wiki/gatekeeper/) blocks them on others, and to ship an app you sign it with a Developer ID and have Apple notarize it ([Building and distributing](https://mygo.run/docs/distribution)). In our test the packaged Days Until showed `adhoc` as its signature and nothing for the developer team, and it opened normally on the Mac that built it. Interestingly, the system's own assessment tool said `rejected` for it on that same Mac. So \"runs on the Mac that built it\" is the MyGo docs' wording, and it doesn't mean the signature knows the machine: by Apple's explanation, Gatekeeper checks software that arrives from outside, and something built on this Mac isn't that. This site has not tested Developer ID signing or notarization. For the other routes, see [Sending it to another Mac: why it gets blocked](/en/howto/share-mac/)."
+      ],
+      "myths": [
+        "\"A signed app is one Apple has checked and approved.\" It isn't. A signature is the developer's own stamp, and it says \"I made this and it hasn't been changed\". The step where Apple checks is notarization, a separate thing.",
+        "\"An ad hoc signature is as good as none, so I can't use the app myself either.\" You can. The docs say so and our test agrees: on the Mac that built it, it runs normally. For a small tool that's only for you, this is as far as you need to go."
+      ]
+    },
+    "notarization": {
+      "title": "Notarization",
+      "one": "Notarization means submitting a signed app to Apple, where an automated system checks it for malicious content. A passing app gets a ticket, and Gatekeeper on other Macs recognizes that ticket.",
+      "like": "Think of baggage screening at an airport. The suitcase goes through the machine, nothing prohibited turns up, and it gets a \"screened\" sticker that later checkpoints accept. The screener doesn't care whether the clothes in your suitcase look good. They only check for things that shouldn't be there.",
+      "here": [
+        "Apple's documentation describes it like this: the notary service is an automated system that scans your software for malicious content, checks for code-signing issues and returns the results quickly, and if there are no issues it generates a ticket for you to staple to the software. It also makes a point of saying notarization is not App Review, so it isn't the review for getting into the App Store. To be notarized, an app first has to be signed with a Developer ID certificate, and an ad hoc signature won't do ([Notarizing macOS software before distribution](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)).",
+        "In MyGo, the docs say that once the configuration names the signing identity and the notarization settings, `mygo build` signs the app, submits it to the notary service, staples the ticket to it, and then does the same for the disk image ([Building and distributing](https://mygo.run/docs/distribution)). This site has not tested this step, because it needs an Apple Developer Program account. So this entry only explains what it is. For how to set it up, read the \"Signing and notarization\" section of that official page, have the agent follow it, and read each step it proposes first. For the cost, see [Apple's site](https://developer.apple.com/programs/)."
+      ],
+      "myths": [
+        "\"Notarization means publishing on the App Store.\" It doesn't. A notarized app is still one you distribute yourself, and Apple's documentation says plainly that it is not App Review.",
+        "\"Passing notarization means Apple thinks the app is good.\" It only means the automated check found no known malicious content. Whether the app is useful or has bugs is not notarization's business.",
+        "\"I don't have a Developer ID, but notarizing is better than nothing.\" It can't be done. Apple's documentation requires notarized software to be signed with a Developer ID, and it doesn't accept ad hoc signatures."
+      ]
+    },
+    "gatekeeper": {
+      "title": "Gatekeeper",
+      "one": "Gatekeeper is a security check built into macOS. When an app that was downloaded or sent to you is opened for the first time, it wants to confirm that the app comes from an identified developer, has been notarized by Apple and hasn't been altered.",
+      "like": "Think of the guard at the entrance to an apartment complex. Residents come and go freely. When a visitor arrives whom the guard doesn't know and who isn't on any list, the guard stops them first. The guard isn't saying the visitor is a bad person, only that there's no way to confirm who they are. On a friend's Mac, the app you made is exactly that kind of unlisted visitor.",
+      "here": [
+        "Apple's explanation: when a user downloads and opens an app from outside the App Store, Gatekeeper verifies that the software is from an identified developer, is notarized by Apple to be free of known malicious content, and hasn't been altered ([Gatekeeper and runtime protection in macOS](https://support.apple.com/guide/security/gatekeeper-and-runtime-protection-sec5599b66df/web)). An app you package with MyGo has only an ad hoc [signature](/en/wiki/code-signing/) by default: no signature from an identified developer and no notarization. MyGo's docs say such an app runs on the Mac that built it, and Gatekeeper blocks it on others. We tested the first half. It opens on the building Mac because something made there doesn't count as arriving from outside.",
+        "There are four routes that work. One: use it on your own Mac. If it's for a different Mac, the docs' sentence suggests you can install Go on that Mac, copy the project folder over and run `go tool mygo build` there yourself, with no agent needed (we haven't tried this on a second Mac, and your data doesn't travel with the project). Two: build the [browser version](/en/wiki/wasm/) and send an address. Three: if the other person uses Windows, build a Windows version. See [cross-compiling](/en/wiki/cross-compile/). Four: a Developer ID signature plus [notarization](/en/wiki/notarization/), the route for properly giving a Mac app to other people. It needs Apple's paid developer programme, and Apple's site has the cost. In the most common case, a friend with a Mac and no wish on your part to join the programme, try the browser version first. What each route needs is in [Sending it to another Mac: why it gets blocked](/en/howto/share-mac/). Separately, macOS leaves the person using the Mac a way to let an app through, described on Apple's [support page](https://support.apple.com/en-us/102445). That's a decision for the person who received the app, and this site doesn't walk through it."
+      ],
+      "myths": [
+        "\"It was blocked, so something is wrong with my app, or the agent wrote something bad.\" That doesn't follow. Gatekeeper blocks it only because it has no verifiable signature and no notarization. Whether the app itself is right is a question for the tests, not for Gatekeeper.",
+        "\"It opens on my Mac, so it will open on any Mac.\" It won't. The MyGo docs say exactly this: an app signed ad hoc runs on the Mac that built it and gets blocked on others."
+      ]
+    },
+    "cross-compile": {
+      "title": "Cross-compiling",
+      "one": "Cross-compiling means making an app for a different system on the computer you have. For example, you build a Windows `.exe` on a Mac without finding a Windows computer.",
+      "like": "Think of a factory fitting the same lamp with plugs for different countries. It's one lamp, and as it leaves the factory it gets the plug for where it's going. The factory doesn't have to move to that country. Your app is the lamp, the system is the plug, and your computer is the factory.",
+      "here": [
+        "The reason the docs give is that MyGo is pure Go and needs no cgo, so any machine compiles for every platform. You do it by adding `-platform` to the packaging command, followed by the targets you want separated by commas, for example `go tool mygo build -platform darwin/universal,windows/amd64`. Here `darwin/universal` combines Apple-silicon and Intel Macs in one app. The docs also state the limits: some steps need a platform's own tools and are skipped elsewhere with a note. macOS apps are signed and put in disk images on macOS only, and Windows installers are made on other systems only where NSIS is installed ([Building and distributing](https://mygo.run/docs/distribution)).",
+        "In our test on an Apple-silicon Mac, building universal Mac, Windows and the browser version together took about 28 seconds, and `build/windows-amd64/` held an 11.2 MB `倒数日.exe`. That Mac had no NSIS, so the terminal showed a line starting `Skipping the Windows installer`, meaning it produced the `.exe` without an installer. That isn't an error. One thing has to be said plainly: ==we have not run this `.exe` on Windows==, and this site hasn't tested any step on Windows or Linux. After you build it, try it on a real Windows computer before you hand it to anyone. See [Build the Windows version on a Mac](/en/howto/windows-build/)."
+      ],
+      "myths": [
+        "\"To build the Windows version I need a Windows computer.\" Not for packaging. The docs say any machine compiles for every platform. To try whether it works, though, you still need one.",
+        "\"The terminal says Skipping, so the Windows build failed.\" It didn't fail. That line says the installer step was skipped, and the `.exe` was still produced. If you want the installer, the docs say to install NSIS."
+      ]
+    },
+    "wasm": {
+      "title": "Browser version (WebAssembly)",
+      "one": "The browser version is a native UI app compiled so that it runs in a browser. It relies on WebAssembly, a program format browsers can run directly. The output is a folder that is a static website.",
+      "like": "Think of taking the same play to a different theatre. The script and the cast are unchanged, but this theatre has no fly bars and no stage lift, so the few scenes that need that machinery can't be staged. The browser is the new theatre: the interface draws just the same, but things only a desktop has, like a tray icon and notifications, aren't there.",
+      "here": [
+        "WebAssembly's own site describes it as a format designed as a compilation target for programming languages, enabling deployment on the web ([webassembly.org](https://webassembly.org/)). The MyGo docs say a native UI app also runs in a browser, compiled to WebAssembly with nothing changed in the app, and its windows show on canvases of a page ([Native UI in browsers](https://mygo.run/docs/ui/browsers)). The command is `go tool mygo build -platform web`, and the output goes to `build/web/`. In our test that folder held `index.html`, `wasm_exec.js`, the icon and one `.wasm` file, and the `.wasm` for Days Until was 13.0 MB (built on an Apple-silicon Mac). Served from a local static server, the interface showed up in Chrome: the title, the input box, the date and the add button were all there.",
+        "It's one way of getting an app to other people: once you hand the folder to a static hosting service (one that puts a folder online and gives you an address), what they receive is an address they open in a browser, with no download or install step. We didn't test the hosting part. Also know what the browser version lacks. The docs list what has nothing to stand for it in a browser: windows of web pages, application and Dock menus, trays, notifications, global shortcuts and file dialogs. And there's one thing we didn't test: whether data is kept in the browser. If your app needs to remember things, have the agent verify that in the browser version first. For building and viewing it, see [Build a version that runs in a browser](/en/howto/web-build/)."
+      ],
+      "myths": [
+        "\"Once it's built, I can double-click index.html to see it.\" The docs say to serve the folder over HTTP. To look at it on your own computer, the official way is `go tool mygo dev -web`: it serves the app at a local address and opens it in the browser. In our test it printed `Serving at http://localhost:5174/`. Press Ctrl+C when you're done.",
+        "\"The browser version does everything the desktop version does.\" The interface is the same, but the desktop-only things are missing: the docs state that menus, trays, notifications and file dialogs have nothing in a browser to stand for them."
+      ]
+    }
+  }
+}

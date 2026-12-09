@@ -1,0 +1,1071 @@
+{
+  "tag": "v1.0.0-beta.10",
+  "commit": "b2e5baedde779048793d37941b22182e50256828",
+  "date": "2026-12-09",
+  "pages": {
+    "app": {
+      "title": "The application",
+      "file": "docs/app.md",
+      "url": "https://mygo.run/docs/app",
+      "zh": "https://mygo.run/zh/docs/app",
+      "translated": true,
+      "sha": "e95e5ff7ce1743a7"
+    },
+    "architecture": {
+      "title": "MyGo architecture",
+      "file": "docs/architecture.md",
+      "url": "https://mygo.run/docs/architecture",
+      "zh": "https://mygo.run/zh/docs/architecture",
+      "translated": false,
+      "sha": "542845e8805e1d0d"
+    },
+    "audio": {
+      "title": "Audio",
+      "file": "docs/audio.md",
+      "url": "https://mygo.run/docs/audio",
+      "zh": "https://mygo.run/zh/docs/audio",
+      "translated": true,
+      "sha": "6171cb99ebcd20b3"
+    },
+    "bindings": {
+      "title": "Calling Go from the frontend",
+      "file": "docs/bindings.md",
+      "url": "https://mygo.run/docs/bindings",
+      "zh": "https://mygo.run/zh/docs/bindings",
+      "translated": true,
+      "sha": "0ba95a65f8b7ca56"
+    },
+    "cli": {
+      "title": "The mygo CLI",
+      "file": "docs/cli.md",
+      "url": "https://mygo.run/docs/cli",
+      "zh": "https://mygo.run/zh/docs/cli",
+      "translated": true,
+      "sha": "570710079c75b9d1"
+    },
+    "configuration": {
+      "title": "Configuration",
+      "file": "docs/configuration.md",
+      "url": "https://mygo.run/docs/configuration",
+      "zh": "https://mygo.run/zh/docs/configuration",
+      "translated": true,
+      "sha": "ed446a7638249946"
+    },
+    "data-transfer": {
+      "title": "Clipboard and drag data",
+      "file": "docs/data-transfer.md",
+      "url": "https://mygo.run/docs/data-transfer",
+      "zh": "https://mygo.run/zh/docs/data-transfer",
+      "translated": true,
+      "sha": "58f9c785f2779fec"
+    },
+    "distribution": {
+      "title": "Building and distributing",
+      "file": "docs/distribution.md",
+      "url": "https://mygo.run/docs/distribution",
+      "zh": "https://mygo.run/zh/docs/distribution",
+      "translated": true,
+      "sha": "1696ee38e824701d"
+    },
+    "documents": {
+      "title": "Documents",
+      "file": "docs/documents.md",
+      "url": "https://mygo.run/docs/documents",
+      "zh": "https://mygo.run/zh/docs/documents",
+      "translated": true,
+      "sha": "eadc9b8749f81e1b"
+    },
+    "frontend": {
+      "title": "The frontend",
+      "file": "docs/frontend.md",
+      "url": "https://mygo.run/docs/frontend",
+      "zh": "https://mygo.run/zh/docs/frontend",
+      "translated": true,
+      "sha": "6d09a89147d13b42"
+    },
+    "getting-started": {
+      "title": "Getting started",
+      "file": "docs/getting-started.md",
+      "url": "https://mygo.run/docs/getting-started",
+      "zh": "https://mygo.run/zh/docs/getting-started",
+      "translated": true,
+      "sha": "e464bc960c974ea4"
+    },
+    "github-actions": {
+      "title": "GitHub Actions",
+      "file": "docs/github-actions.md",
+      "url": "https://mygo.run/docs/github-actions",
+      "zh": "https://mygo.run/zh/docs/github-actions",
+      "translated": true,
+      "sha": "36d5bdcb1bfe5b84"
+    },
+    "i18n": {
+      "title": "Languages",
+      "file": "docs/i18n.md",
+      "url": "https://mygo.run/docs/i18n",
+      "zh": "https://mygo.run/zh/docs/i18n",
+      "translated": true,
+      "sha": "960fb7975b7799a7"
+    },
+    "index": {
+      "title": "MyGo documentation",
+      "file": "docs/README.md",
+      "url": "https://mygo.run/docs",
+      "zh": "https://mygo.run/zh/docs",
+      "translated": true,
+      "sha": "ab0b19a8790fc16d"
+    },
+    "launchers": {
+      "title": "Launchers",
+      "file": "docs/launchers.md",
+      "url": "https://mygo.run/docs/launchers",
+      "zh": "https://mygo.run/zh/docs/launchers",
+      "translated": true,
+      "sha": "ec43a785e6a1b974"
+    },
+    "menus": {
+      "title": "Menus and the tray",
+      "file": "docs/menus.md",
+      "url": "https://mygo.run/docs/menus",
+      "zh": "https://mygo.run/zh/docs/menus",
+      "translated": true,
+      "sha": "59d19de956a1d578"
+    },
+    "mobile": {
+      "title": "Phones and tablets",
+      "file": "docs/mobile/README.md",
+      "url": "https://mygo.run/docs/mobile",
+      "zh": "https://mygo.run/zh/docs/mobile",
+      "translated": true,
+      "sha": "93c6d45e0f6c7645"
+    },
+    "mobile/building": {
+      "title": "Building and publishing for phones",
+      "file": "docs/mobile/building.md",
+      "url": "https://mygo.run/docs/mobile/building",
+      "zh": "https://mygo.run/zh/docs/mobile/building",
+      "translated": true,
+      "sha": "0f29b859b9b11b9e"
+    },
+    "mobile/interface": {
+      "title": "Interfaces on phones",
+      "file": "docs/mobile/interface.md",
+      "url": "https://mygo.run/docs/mobile/interface",
+      "zh": "https://mygo.run/zh/docs/mobile/interface",
+      "translated": true,
+      "sha": "24ef324e3a55bb6f"
+    },
+    "mobile/plugins": {
+      "title": "Device APIs and plugins",
+      "file": "docs/mobile/plugins.md",
+      "url": "https://mygo.run/docs/mobile/plugins",
+      "zh": "https://mygo.run/zh/docs/mobile/plugins",
+      "translated": true,
+      "sha": "3143fb67de908007"
+    },
+    "native": {
+      "title": "Desktop APIs",
+      "file": "docs/native.md",
+      "url": "https://mygo.run/docs/native",
+      "zh": "https://mygo.run/zh/docs/native",
+      "translated": true,
+      "sha": "992f711755736f06"
+    },
+    "native-modules": {
+      "title": "Native modules",
+      "file": "docs/native-modules.md",
+      "url": "https://mygo.run/docs/native-modules",
+      "zh": "https://mygo.run/zh/docs/native-modules",
+      "translated": true,
+      "sha": "d047b2bd555423f2"
+    },
+    "plugins": {
+      "title": "Plugins",
+      "file": "docs/plugins.md",
+      "url": "https://mygo.run/docs/plugins",
+      "zh": "https://mygo.run/zh/docs/plugins",
+      "translated": true,
+      "sha": "b8ed9ca65ddfba15"
+    },
+    "plugins/automation": {
+      "title": "Automation",
+      "file": "docs/plugins/automation.md",
+      "url": "https://mygo.run/docs/plugins/automation",
+      "zh": "https://mygo.run/zh/docs/plugins/automation",
+      "translated": true,
+      "sha": "fba83ef00478384e"
+    },
+    "plugins/fetch": {
+      "title": "Fetch",
+      "file": "docs/plugins/fetch.md",
+      "url": "https://mygo.run/docs/plugins/fetch",
+      "zh": "https://mygo.run/zh/docs/plugins/fetch",
+      "translated": true,
+      "sha": "734fc336af4d79b9"
+    },
+    "plugins/game": {
+      "title": "Game",
+      "file": "docs/plugins/game.md",
+      "url": "https://mygo.run/docs/plugins/game",
+      "zh": "https://mygo.run/zh/docs/plugins/game",
+      "translated": true,
+      "sha": "f8bb18ce184aa6f9"
+    },
+    "plugins/glass": {
+      "title": "Glass",
+      "file": "docs/plugins/glass.md",
+      "url": "https://mygo.run/docs/plugins/glass",
+      "zh": "https://mygo.run/zh/docs/plugins/glass",
+      "translated": true,
+      "sha": "fae6d58d5fc755b6"
+    },
+    "plugins/loading": {
+      "title": "Loading",
+      "file": "docs/plugins/loading.md",
+      "url": "https://mygo.run/docs/plugins/loading",
+      "zh": "https://mygo.run/zh/docs/plugins/loading",
+      "translated": true,
+      "sha": "a649cc1d3c468349"
+    },
+    "plugins/permissionflow": {
+      "title": "PermissionFlow",
+      "file": "docs/plugins/permissionflow.md",
+      "url": "https://mygo.run/docs/plugins/permissionflow",
+      "zh": "https://mygo.run/zh/docs/plugins/permissionflow",
+      "translated": true,
+      "sha": "92df176285de49f3"
+    },
+    "plugins/render": {
+      "title": "Render",
+      "file": "docs/plugins/render.md",
+      "url": "https://mygo.run/docs/plugins/render",
+      "zh": "https://mygo.run/zh/docs/plugins/render",
+      "translated": true,
+      "sha": "7befdc429c4e11e2"
+    },
+    "plugins/sfsymbols": {
+      "title": "SF Symbols",
+      "file": "docs/plugins/sfsymbols.md",
+      "url": "https://mygo.run/docs/plugins/sfsymbols",
+      "zh": "https://mygo.run/zh/docs/plugins/sfsymbols",
+      "translated": true,
+      "sha": "0868b4e76a72dea7"
+    },
+    "plugins/sqlite": {
+      "title": "SQLite",
+      "file": "docs/plugins/sqlite.md",
+      "url": "https://mygo.run/docs/plugins/sqlite",
+      "zh": "https://mygo.run/zh/docs/plugins/sqlite",
+      "translated": true,
+      "sha": "376d3b3002d7dc1b"
+    },
+    "plugins/terminal": {
+      "title": "Terminal",
+      "file": "docs/plugins/terminal.md",
+      "url": "https://mygo.run/docs/plugins/terminal",
+      "zh": "https://mygo.run/zh/docs/plugins/terminal",
+      "translated": true,
+      "sha": "b4985324861b7a5e"
+    },
+    "plugins/updater": {
+      "title": "Updater",
+      "file": "docs/plugins/updater.md",
+      "url": "https://mygo.run/docs/plugins/updater",
+      "zh": "https://mygo.run/zh/docs/plugins/updater",
+      "translated": true,
+      "sha": "3a6b56d96d06ae63"
+    },
+    "plugins/watch": {
+      "title": "Watch",
+      "file": "docs/plugins/watch.md",
+      "url": "https://mygo.run/docs/plugins/watch",
+      "zh": "https://mygo.run/zh/docs/plugins/watch",
+      "translated": true,
+      "sha": "c2720fa380f5b73f"
+    },
+    "plugins/websocket": {
+      "title": "WebSocket",
+      "file": "docs/plugins/websocket.md",
+      "url": "https://mygo.run/docs/plugins/websocket",
+      "zh": "https://mygo.run/zh/docs/plugins/websocket",
+      "translated": true,
+      "sha": "ee24905c978b8dbe"
+    },
+    "ui": {
+      "title": "Native UI",
+      "file": "docs/ui/README.md",
+      "url": "https://mygo.run/docs/ui",
+      "zh": "https://mygo.run/zh/docs/ui",
+      "translated": true,
+      "sha": "a3c9bbc094a56d7e"
+    },
+    "ui/accessibility": {
+      "title": "Accessibility",
+      "file": "docs/ui/accessibility.md",
+      "url": "https://mygo.run/docs/ui/accessibility",
+      "zh": "https://mygo.run/zh/docs/ui/accessibility",
+      "translated": true,
+      "sha": "f7f031726b7c6911"
+    },
+    "ui/accordion": {
+      "title": "Accordion",
+      "file": "docs/ui/accordion.md",
+      "url": "https://mygo.run/docs/ui/accordion",
+      "zh": "https://mygo.run/zh/docs/ui/accordion",
+      "translated": true,
+      "sha": "fe3eeedf8f8fd6db"
+    },
+    "ui/alert-dialog": {
+      "title": "Alert dialog",
+      "file": "docs/ui/alert-dialog.md",
+      "url": "https://mygo.run/docs/ui/alert-dialog",
+      "zh": "https://mygo.run/zh/docs/ui/alert-dialog",
+      "translated": true,
+      "sha": "8b10f48107495c37"
+    },
+    "ui/autocomplete": {
+      "title": "Autocomplete",
+      "file": "docs/ui/autocomplete.md",
+      "url": "https://mygo.run/docs/ui/autocomplete",
+      "zh": "https://mygo.run/zh/docs/ui/autocomplete",
+      "translated": true,
+      "sha": "a36337c50cd458d7"
+    },
+    "ui/avatar": {
+      "title": "Avatar",
+      "file": "docs/ui/avatar.md",
+      "url": "https://mygo.run/docs/ui/avatar",
+      "zh": "https://mygo.run/zh/docs/ui/avatar",
+      "translated": true,
+      "sha": "c9f794e181e52591"
+    },
+    "ui/badge": {
+      "title": "Badge",
+      "file": "docs/ui/badge.md",
+      "url": "https://mygo.run/docs/ui/badge",
+      "zh": "https://mygo.run/zh/docs/ui/badge",
+      "translated": true,
+      "sha": "87e2d3b7c1fac8a3"
+    },
+    "ui/breadcrumbs": {
+      "title": "Breadcrumbs",
+      "file": "docs/ui/breadcrumbs.md",
+      "url": "https://mygo.run/docs/ui/breadcrumbs",
+      "zh": "https://mygo.run/zh/docs/ui/breadcrumbs",
+      "translated": true,
+      "sha": "884b38e45d903424"
+    },
+    "ui/browsers": {
+      "title": "Native UI in browsers",
+      "file": "docs/ui/browsers.md",
+      "url": "https://mygo.run/docs/ui/browsers",
+      "zh": "https://mygo.run/zh/docs/ui/browsers",
+      "translated": true,
+      "sha": "2c3f553c93195b8e"
+    },
+    "ui/button": {
+      "title": "Button",
+      "file": "docs/ui/button.md",
+      "url": "https://mygo.run/docs/ui/button",
+      "zh": "https://mygo.run/zh/docs/ui/button",
+      "translated": true,
+      "sha": "fb7a7f5b2b6e0ef2"
+    },
+    "ui/calendar": {
+      "title": "Calendar",
+      "file": "docs/ui/calendar.md",
+      "url": "https://mygo.run/docs/ui/calendar",
+      "zh": "https://mygo.run/zh/docs/ui/calendar",
+      "translated": true,
+      "sha": "3a1c48678082d394"
+    },
+    "ui/chart": {
+      "title": "Charts",
+      "file": "docs/ui/chart.md",
+      "url": "https://mygo.run/docs/ui/chart",
+      "zh": "https://mygo.run/zh/docs/ui/chart",
+      "translated": true,
+      "sha": "e7121f783743227b"
+    },
+    "ui/checkbox": {
+      "title": "Checkbox",
+      "file": "docs/ui/checkbox.md",
+      "url": "https://mygo.run/docs/ui/checkbox",
+      "zh": "https://mygo.run/zh/docs/ui/checkbox",
+      "translated": true,
+      "sha": "a29958daf88c0e82"
+    },
+    "ui/code-editor": {
+      "title": "Code editor",
+      "file": "docs/ui/code-editor.md",
+      "url": "https://mygo.run/docs/ui/code-editor",
+      "zh": "https://mygo.run/zh/docs/ui/code-editor",
+      "translated": true,
+      "sha": "1b3c36a3cd6c565c"
+    },
+    "ui/collapsible": {
+      "title": "Collapsible",
+      "file": "docs/ui/collapsible.md",
+      "url": "https://mygo.run/docs/ui/collapsible",
+      "zh": "https://mygo.run/zh/docs/ui/collapsible",
+      "translated": true,
+      "sha": "79513c4701a2f1af"
+    },
+    "ui/color-picker": {
+      "title": "Color picker",
+      "file": "docs/ui/color-picker.md",
+      "url": "https://mygo.run/docs/ui/color-picker",
+      "zh": "https://mygo.run/zh/docs/ui/color-picker",
+      "translated": true,
+      "sha": "fc7ecd6b4785eb27"
+    },
+    "ui/combobox": {
+      "title": "Combobox",
+      "file": "docs/ui/combobox.md",
+      "url": "https://mygo.run/docs/ui/combobox",
+      "zh": "https://mygo.run/zh/docs/ui/combobox",
+      "translated": true,
+      "sha": "92f8898714799153"
+    },
+    "ui/command-palette": {
+      "title": "Command palette",
+      "file": "docs/ui/command-palette.md",
+      "url": "https://mygo.run/docs/ui/command-palette",
+      "zh": "https://mygo.run/zh/docs/ui/command-palette",
+      "translated": true,
+      "sha": "974dc6fd4f9154d9"
+    },
+    "ui/context-menu": {
+      "title": "Context menu",
+      "file": "docs/ui/context-menu.md",
+      "url": "https://mygo.run/docs/ui/context-menu",
+      "zh": "https://mygo.run/zh/docs/ui/context-menu",
+      "translated": true,
+      "sha": "5758ff857245bc22"
+    },
+    "ui/custom-widgets": {
+      "title": "Custom widgets",
+      "file": "docs/ui/custom-widgets.md",
+      "url": "https://mygo.run/docs/ui/custom-widgets",
+      "zh": "https://mygo.run/zh/docs/ui/custom-widgets",
+      "translated": true,
+      "sha": "e1663583cc8627f1"
+    },
+    "ui/data": {
+      "title": "Data, effects, and errors",
+      "file": "docs/ui/data.md",
+      "url": "https://mygo.run/docs/ui/data",
+      "zh": "https://mygo.run/zh/docs/ui/data",
+      "translated": true,
+      "sha": "d901440a523c0937"
+    },
+    "ui/date-input": {
+      "title": "Date input",
+      "file": "docs/ui/date-input.md",
+      "url": "https://mygo.run/docs/ui/date-input",
+      "zh": "https://mygo.run/zh/docs/ui/date-input",
+      "translated": true,
+      "sha": "1907c4fbb92620fa"
+    },
+    "ui/date-range": {
+      "title": "Date range",
+      "file": "docs/ui/date-range.md",
+      "url": "https://mygo.run/docs/ui/date-range",
+      "zh": "https://mygo.run/zh/docs/ui/date-range",
+      "translated": true,
+      "sha": "caee7abf25e87e71"
+    },
+    "ui/decimal-input": {
+      "title": "Decimal input",
+      "file": "docs/ui/decimal-input.md",
+      "url": "https://mygo.run/docs/ui/decimal-input",
+      "zh": "https://mygo.run/zh/docs/ui/decimal-input",
+      "translated": true,
+      "sha": "31b53d502ae4c248"
+    },
+    "ui/dialog": {
+      "title": "Dialog",
+      "file": "docs/ui/dialog.md",
+      "url": "https://mygo.run/docs/ui/dialog",
+      "zh": "https://mygo.run/zh/docs/ui/dialog",
+      "translated": true,
+      "sha": "42b6bbcb74742dc7"
+    },
+    "ui/diff-viewer": {
+      "title": "Diff viewer",
+      "file": "docs/ui/diff-viewer.md",
+      "url": "https://mygo.run/docs/ui/diff-viewer",
+      "zh": "https://mygo.run/zh/docs/ui/diff-viewer",
+      "translated": true,
+      "sha": "f92edad2eb44006c"
+    },
+    "ui/drag-and-drop": {
+      "title": "Drag and drop",
+      "file": "docs/ui/drag-and-drop.md",
+      "url": "https://mygo.run/docs/ui/drag-and-drop",
+      "zh": "https://mygo.run/zh/docs/ui/drag-and-drop",
+      "translated": true,
+      "sha": "22d969ee279d3dfd"
+    },
+    "ui/drawing": {
+      "title": "Drawing",
+      "file": "docs/ui/drawing.md",
+      "url": "https://mygo.run/docs/ui/drawing",
+      "zh": "https://mygo.run/zh/docs/ui/drawing",
+      "translated": true,
+      "sha": "515b8bafca527d9e"
+    },
+    "ui/editable-text": {
+      "title": "Editable text",
+      "file": "docs/ui/editable-text.md",
+      "url": "https://mygo.run/docs/ui/editable-text",
+      "zh": "https://mygo.run/zh/docs/ui/editable-text",
+      "translated": true,
+      "sha": "4d25a071cf15cb07"
+    },
+    "ui/find-bar": {
+      "title": "Find bar",
+      "file": "docs/ui/find-bar.md",
+      "url": "https://mygo.run/docs/ui/find-bar",
+      "zh": "https://mygo.run/zh/docs/ui/find-bar",
+      "translated": true,
+      "sha": "9befd69ab6f642f7"
+    },
+    "ui/form": {
+      "title": "Form",
+      "file": "docs/ui/form.md",
+      "url": "https://mygo.run/docs/ui/form",
+      "zh": "https://mygo.run/zh/docs/ui/form",
+      "translated": true,
+      "sha": "12b7920d29ac983d"
+    },
+    "ui/grid": {
+      "title": "Grid",
+      "file": "docs/ui/grid.md",
+      "url": "https://mygo.run/docs/ui/grid",
+      "zh": "https://mygo.run/zh/docs/ui/grid",
+      "translated": true,
+      "sha": "537c47efab8717c0"
+    },
+    "ui/grid-view": {
+      "title": "Grid view",
+      "file": "docs/ui/grid-view.md",
+      "url": "https://mygo.run/docs/ui/grid-view",
+      "zh": "https://mygo.run/zh/docs/ui/grid-view",
+      "translated": true,
+      "sha": "79fc4a9b54dbff2b"
+    },
+    "ui/history-buttons": {
+      "title": "Back and forward buttons",
+      "file": "docs/ui/history-buttons.md",
+      "url": "https://mygo.run/docs/ui/history-buttons",
+      "zh": "https://mygo.run/zh/docs/ui/history-buttons",
+      "translated": true,
+      "sha": "8a542a7b01f0e8a3"
+    },
+    "ui/icon": {
+      "title": "Icon",
+      "file": "docs/ui/icon.md",
+      "url": "https://mygo.run/docs/ui/icon",
+      "zh": "https://mygo.run/zh/docs/ui/icon",
+      "translated": true,
+      "sha": "d1c4fbde1039c805"
+    },
+    "ui/image": {
+      "title": "Image",
+      "file": "docs/ui/image.md",
+      "url": "https://mygo.run/docs/ui/image",
+      "zh": "https://mygo.run/zh/docs/ui/image",
+      "translated": true,
+      "sha": "6e9c55f6b2d72d3d"
+    },
+    "ui/input": {
+      "title": "Input",
+      "file": "docs/ui/input.md",
+      "url": "https://mygo.run/docs/ui/input",
+      "zh": "https://mygo.run/zh/docs/ui/input",
+      "translated": true,
+      "sha": "3ca85e2c96a9ba5a"
+    },
+    "ui/inspector": {
+      "title": "Inspector",
+      "file": "docs/ui/inspector.md",
+      "url": "https://mygo.run/docs/ui/inspector",
+      "zh": "https://mygo.run/zh/docs/ui/inspector",
+      "translated": true,
+      "sha": "0a1d3289da1f61f7"
+    },
+    "ui/layout": {
+      "title": "Layout",
+      "file": "docs/ui/layout.md",
+      "url": "https://mygo.run/docs/ui/layout",
+      "zh": "https://mygo.run/zh/docs/ui/layout",
+      "translated": true,
+      "sha": "44999acffda69871"
+    },
+    "ui/link": {
+      "title": "Link",
+      "file": "docs/ui/link.md",
+      "url": "https://mygo.run/docs/ui/link",
+      "zh": "https://mygo.run/zh/docs/ui/link",
+      "translated": true,
+      "sha": "63a7c182a98b8c6f"
+    },
+    "ui/list": {
+      "title": "List",
+      "file": "docs/ui/list.md",
+      "url": "https://mygo.run/docs/ui/list",
+      "zh": "https://mygo.run/zh/docs/ui/list",
+      "translated": true,
+      "sha": "d20aba4a0e10f1f4"
+    },
+    "ui/markdown": {
+      "title": "Markdown",
+      "file": "docs/ui/markdown.md",
+      "url": "https://mygo.run/docs/ui/markdown",
+      "zh": "https://mygo.run/zh/docs/ui/markdown",
+      "translated": true,
+      "sha": "786e964dffa3c78d"
+    },
+    "ui/menu-button": {
+      "title": "Menu button",
+      "file": "docs/ui/menu-button.md",
+      "url": "https://mygo.run/docs/ui/menu-button",
+      "zh": "https://mygo.run/zh/docs/ui/menu-button",
+      "translated": true,
+      "sha": "dd1f4f080b063a83"
+    },
+    "ui/meter": {
+      "title": "Meter",
+      "file": "docs/ui/meter.md",
+      "url": "https://mygo.run/docs/ui/meter",
+      "zh": "https://mygo.run/zh/docs/ui/meter",
+      "translated": true,
+      "sha": "e0ac8ea55e72e9a6"
+    },
+    "ui/migration": {
+      "title": "Migrating to 1.0 `ui`",
+      "file": "docs/ui/migration.md",
+      "url": "https://mygo.run/docs/ui/migration",
+      "zh": "https://mygo.run/zh/docs/ui/migration",
+      "translated": true,
+      "sha": "f11c1aa4c9b7d37e"
+    },
+    "ui/motion": {
+      "title": "Motion",
+      "file": "docs/ui/motion.md",
+      "url": "https://mygo.run/docs/ui/motion",
+      "zh": "https://mygo.run/zh/docs/ui/motion",
+      "translated": true,
+      "sha": "4173400392eb58c2"
+    },
+    "ui/navigation": {
+      "title": "Pages and navigation",
+      "file": "docs/ui/navigation.md",
+      "url": "https://mygo.run/docs/ui/navigation",
+      "zh": "https://mygo.run/zh/docs/ui/navigation",
+      "translated": true,
+      "sha": "6f45e213100c9bcd"
+    },
+    "ui/number-input": {
+      "title": "Number input",
+      "file": "docs/ui/number-input.md",
+      "url": "https://mygo.run/docs/ui/number-input",
+      "zh": "https://mygo.run/zh/docs/ui/number-input",
+      "translated": true,
+      "sha": "d11a397c3e4f21aa"
+    },
+    "ui/one-time-code-input": {
+      "title": "One-time code input",
+      "file": "docs/ui/one-time-code-input.md",
+      "url": "https://mygo.run/docs/ui/one-time-code-input",
+      "zh": "https://mygo.run/zh/docs/ui/one-time-code-input",
+      "translated": true,
+      "sha": "9325e5d4972b9117"
+    },
+    "ui/outline": {
+      "title": "Outline",
+      "file": "docs/ui/outline.md",
+      "url": "https://mygo.run/docs/ui/outline",
+      "zh": "https://mygo.run/zh/docs/ui/outline",
+      "translated": true,
+      "sha": "54545de25c51629d"
+    },
+    "ui/overlays": {
+      "title": "Overlays",
+      "file": "docs/ui/overlays.md",
+      "url": "https://mygo.run/docs/ui/overlays",
+      "zh": "https://mygo.run/zh/docs/ui/overlays",
+      "translated": true,
+      "sha": "0ea85b0db05ac43f"
+    },
+    "ui/performance": {
+      "title": "Performance",
+      "file": "docs/ui/performance.md",
+      "url": "https://mygo.run/docs/ui/performance",
+      "zh": "https://mygo.run/zh/docs/ui/performance",
+      "translated": true,
+      "sha": "30b5391375b10c68"
+    },
+    "ui/popover": {
+      "title": "Popover",
+      "file": "docs/ui/popover.md",
+      "url": "https://mygo.run/docs/ui/popover",
+      "zh": "https://mygo.run/zh/docs/ui/popover",
+      "translated": true,
+      "sha": "316f1b42efba87b1"
+    },
+    "ui/preview-card": {
+      "title": "Preview card",
+      "file": "docs/ui/preview-card.md",
+      "url": "https://mygo.run/docs/ui/preview-card",
+      "zh": "https://mygo.run/zh/docs/ui/preview-card",
+      "translated": true,
+      "sha": "c91104e552b5577f"
+    },
+    "ui/progress": {
+      "title": "Progress bar",
+      "file": "docs/ui/progress.md",
+      "url": "https://mygo.run/docs/ui/progress",
+      "zh": "https://mygo.run/zh/docs/ui/progress",
+      "translated": true,
+      "sha": "faaad1609916701d"
+    },
+    "ui/radio": {
+      "title": "Radio",
+      "file": "docs/ui/radio.md",
+      "url": "https://mygo.run/docs/ui/radio",
+      "zh": "https://mygo.run/zh/docs/ui/radio",
+      "translated": true,
+      "sha": "30f837038d43dc89"
+    },
+    "ui/range-slider": {
+      "title": "Range slider",
+      "file": "docs/ui/range-slider.md",
+      "url": "https://mygo.run/docs/ui/range-slider",
+      "zh": "https://mygo.run/zh/docs/ui/range-slider",
+      "translated": true,
+      "sha": "799ddaa9da198c03"
+    },
+    "ui/rating": {
+      "title": "Rating",
+      "file": "docs/ui/rating.md",
+      "url": "https://mygo.run/docs/ui/rating",
+      "zh": "https://mygo.run/zh/docs/ui/rating",
+      "translated": true,
+      "sha": "98d5ed11f4a9d8b2"
+    },
+    "ui/rendering": {
+      "title": "Rendering",
+      "file": "docs/ui/rendering.md",
+      "url": "https://mygo.run/docs/ui/rendering",
+      "zh": "https://mygo.run/zh/docs/ui/rendering",
+      "translated": true,
+      "sha": "072e198e3a311410"
+    },
+    "ui/rich-text-editor": {
+      "title": "Rich text editor",
+      "file": "docs/ui/rich-text-editor.md",
+      "url": "https://mygo.run/docs/ui/rich-text-editor",
+      "zh": "https://mygo.run/zh/docs/ui/rich-text-editor",
+      "translated": true,
+      "sha": "16f092b88c397f50"
+    },
+    "ui/right-to-left": {
+      "title": "Right to left",
+      "file": "docs/ui/right-to-left.md",
+      "url": "https://mygo.run/docs/ui/right-to-left",
+      "zh": "https://mygo.run/zh/docs/ui/right-to-left",
+      "translated": true,
+      "sha": "a688a93717371a8d"
+    },
+    "ui/scroll": {
+      "title": "Scroll view",
+      "file": "docs/ui/scroll.md",
+      "url": "https://mygo.run/docs/ui/scroll",
+      "zh": "https://mygo.run/zh/docs/ui/scroll",
+      "translated": true,
+      "sha": "c187a87d3a0651d9"
+    },
+    "ui/scrub-area": {
+      "title": "Scrub area",
+      "file": "docs/ui/scrub-area.md",
+      "url": "https://mygo.run/docs/ui/scrub-area",
+      "zh": "https://mygo.run/zh/docs/ui/scrub-area",
+      "translated": true,
+      "sha": "52e1b526722b9af2"
+    },
+    "ui/search-field": {
+      "title": "Search field",
+      "file": "docs/ui/search-field.md",
+      "url": "https://mygo.run/docs/ui/search-field",
+      "zh": "https://mygo.run/zh/docs/ui/search-field",
+      "translated": true,
+      "sha": "1c19c480323ba7be"
+    },
+    "ui/segmented": {
+      "title": "Segmented control",
+      "file": "docs/ui/segmented.md",
+      "url": "https://mygo.run/docs/ui/segmented",
+      "zh": "https://mygo.run/zh/docs/ui/segmented",
+      "translated": true,
+      "sha": "56dc22f5210daf11"
+    },
+    "ui/select": {
+      "title": "Select",
+      "file": "docs/ui/select.md",
+      "url": "https://mygo.run/docs/ui/select",
+      "zh": "https://mygo.run/zh/docs/ui/select",
+      "translated": true,
+      "sha": "2a718abaf99a8444"
+    },
+    "ui/shaders": {
+      "title": "Shaders",
+      "file": "docs/ui/shaders.md",
+      "url": "https://mygo.run/docs/ui/shaders",
+      "zh": "https://mygo.run/zh/docs/ui/shaders",
+      "translated": true,
+      "sha": "648842f7cfaa58b1"
+    },
+    "ui/shortcut-recorder": {
+      "title": "Shortcut recorder",
+      "file": "docs/ui/shortcut-recorder.md",
+      "url": "https://mygo.run/docs/ui/shortcut-recorder",
+      "zh": "https://mygo.run/zh/docs/ui/shortcut-recorder",
+      "translated": true,
+      "sha": "24aca60132bcdd7b"
+    },
+    "ui/sidebar": {
+      "title": "Sidebar",
+      "file": "docs/ui/sidebar.md",
+      "url": "https://mygo.run/docs/ui/sidebar",
+      "zh": "https://mygo.run/zh/docs/ui/sidebar",
+      "translated": true,
+      "sha": "ead3b8f441e3c611"
+    },
+    "ui/slider": {
+      "title": "Slider",
+      "file": "docs/ui/slider.md",
+      "url": "https://mygo.run/docs/ui/slider",
+      "zh": "https://mygo.run/zh/docs/ui/slider",
+      "translated": true,
+      "sha": "35f2bb957c7c19e4"
+    },
+    "ui/spinner": {
+      "title": "Spinner",
+      "file": "docs/ui/spinner.md",
+      "url": "https://mygo.run/docs/ui/spinner",
+      "zh": "https://mygo.run/zh/docs/ui/spinner",
+      "translated": true,
+      "sha": "751c03bd7136703d"
+    },
+    "ui/split": {
+      "title": "Split view",
+      "file": "docs/ui/split.md",
+      "url": "https://mygo.run/docs/ui/split",
+      "zh": "https://mygo.run/zh/docs/ui/split",
+      "translated": true,
+      "sha": "ed9d45f1bf13038e"
+    },
+    "ui/split-button": {
+      "title": "Split button",
+      "file": "docs/ui/split-button.md",
+      "url": "https://mygo.run/docs/ui/split-button",
+      "zh": "https://mygo.run/zh/docs/ui/split-button",
+      "translated": true,
+      "sha": "f30be3398f5f5690"
+    },
+    "ui/stepper": {
+      "title": "Stepper",
+      "file": "docs/ui/stepper.md",
+      "url": "https://mygo.run/docs/ui/stepper",
+      "zh": "https://mygo.run/zh/docs/ui/stepper",
+      "translated": true,
+      "sha": "3feabcbd4cee2fbe"
+    },
+    "ui/styling": {
+      "title": "Styling and themes",
+      "file": "docs/ui/styling.md",
+      "url": "https://mygo.run/docs/ui/styling",
+      "zh": "https://mygo.run/zh/docs/ui/styling",
+      "translated": true,
+      "sha": "419aeec5bf3b7b3a"
+    },
+    "ui/switch": {
+      "title": "Switch",
+      "file": "docs/ui/switch.md",
+      "url": "https://mygo.run/docs/ui/switch",
+      "zh": "https://mygo.run/zh/docs/ui/switch",
+      "translated": true,
+      "sha": "897ebdfae50b973e"
+    },
+    "ui/table": {
+      "title": "Table",
+      "file": "docs/ui/table.md",
+      "url": "https://mygo.run/docs/ui/table",
+      "zh": "https://mygo.run/zh/docs/ui/table",
+      "translated": true,
+      "sha": "ad1f2a55cd04a590"
+    },
+    "ui/tabs": {
+      "title": "Tabs",
+      "file": "docs/ui/tabs.md",
+      "url": "https://mygo.run/docs/ui/tabs",
+      "zh": "https://mygo.run/zh/docs/ui/tabs",
+      "translated": true,
+      "sha": "25eb9ac89b94f199"
+    },
+    "ui/testing": {
+      "title": "Testing",
+      "file": "docs/ui/testing.md",
+      "url": "https://mygo.run/docs/ui/testing",
+      "zh": "https://mygo.run/zh/docs/ui/testing",
+      "translated": true,
+      "sha": "6644b91924f7b42f"
+    },
+    "ui/text": {
+      "title": "Text",
+      "file": "docs/ui/text.md",
+      "url": "https://mygo.run/docs/ui/text",
+      "zh": "https://mygo.run/zh/docs/ui/text",
+      "translated": true,
+      "sha": "d4e5ff96257f1453"
+    },
+    "ui/text-input": {
+      "title": "Text input",
+      "file": "docs/ui/text-input.md",
+      "url": "https://mygo.run/docs/ui/text-input",
+      "zh": "https://mygo.run/zh/docs/ui/text-input",
+      "translated": true,
+      "sha": "f0bbc0cbe452d186"
+    },
+    "ui/text-input-client": {
+      "title": "Text-input primitives",
+      "file": "docs/ui/text-input-client.md",
+      "url": "https://mygo.run/docs/ui/text-input-client",
+      "zh": "https://mygo.run/zh/docs/ui/text-input-client",
+      "translated": true,
+      "sha": "24883b41337de068"
+    },
+    "ui/time-input": {
+      "title": "Time input",
+      "file": "docs/ui/time-input.md",
+      "url": "https://mygo.run/docs/ui/time-input",
+      "zh": "https://mygo.run/zh/docs/ui/time-input",
+      "translated": true,
+      "sha": "dd102baa09d47f30"
+    },
+    "ui/toast": {
+      "title": "Toast",
+      "file": "docs/ui/toast.md",
+      "url": "https://mygo.run/docs/ui/toast",
+      "zh": "https://mygo.run/zh/docs/ui/toast",
+      "translated": true,
+      "sha": "e4977c4e5b430372"
+    },
+    "ui/toggle": {
+      "title": "Toggle",
+      "file": "docs/ui/toggle.md",
+      "url": "https://mygo.run/docs/ui/toggle",
+      "zh": "https://mygo.run/zh/docs/ui/toggle",
+      "translated": true,
+      "sha": "f1648e261a328754"
+    },
+    "ui/token-field": {
+      "title": "Token field",
+      "file": "docs/ui/token-field.md",
+      "url": "https://mygo.run/docs/ui/token-field",
+      "zh": "https://mygo.run/zh/docs/ui/token-field",
+      "translated": true,
+      "sha": "b70f3b8e202b099d"
+    },
+    "ui/toolbar": {
+      "title": "Toolbar",
+      "file": "docs/ui/toolbar.md",
+      "url": "https://mygo.run/docs/ui/toolbar",
+      "zh": "https://mygo.run/zh/docs/ui/toolbar",
+      "translated": true,
+      "sha": "5c6b82e65cbe52d1"
+    },
+    "ui/tooltip": {
+      "title": "Tooltip",
+      "file": "docs/ui/tooltip.md",
+      "url": "https://mygo.run/docs/ui/tooltip",
+      "zh": "https://mygo.run/zh/docs/ui/tooltip",
+      "translated": true,
+      "sha": "a5eecc4a4115ace1"
+    },
+    "ui/transforms": {
+      "title": "Transforms",
+      "file": "docs/ui/transforms.md",
+      "url": "https://mygo.run/docs/ui/transforms",
+      "zh": "https://mygo.run/zh/docs/ui/transforms",
+      "translated": true,
+      "sha": "111e1018fdbe0e14"
+    },
+    "ui/transitions": {
+      "title": "Transitions",
+      "file": "docs/ui/transitions.md",
+      "url": "https://mygo.run/docs/ui/transitions",
+      "zh": "https://mygo.run/zh/docs/ui/transitions",
+      "translated": true,
+      "sha": "41318abfe5828e4c"
+    },
+    "ui/tree": {
+      "title": "Tree",
+      "file": "docs/ui/tree.md",
+      "url": "https://mygo.run/docs/ui/tree",
+      "zh": "https://mygo.run/zh/docs/ui/tree",
+      "translated": true,
+      "sha": "456398d9a50378cd"
+    },
+    "ui/video": {
+      "title": "Video",
+      "file": "docs/ui/video.md",
+      "url": "https://mygo.run/docs/ui/video",
+      "zh": "https://mygo.run/zh/docs/ui/video",
+      "translated": true,
+      "sha": "74ff0ccea56ac0bf"
+    },
+    "ui/views": {
+      "title": "Views",
+      "file": "docs/ui/views.md",
+      "url": "https://mygo.run/docs/ui/views",
+      "zh": "https://mygo.run/zh/docs/ui/views",
+      "translated": true,
+      "sha": "506a54c4381a45b1"
+    },
+    "ui/web-view": {
+      "title": "Web view",
+      "file": "docs/ui/web-view.md",
+      "url": "https://mygo.run/docs/ui/web-view",
+      "zh": "https://mygo.run/zh/docs/ui/web-view",
+      "translated": true,
+      "sha": "ca7a46b78d65eeef"
+    },
+    "ui/windows": {
+      "title": "Windows with native UI",
+      "file": "docs/ui/windows.md",
+      "url": "https://mygo.run/docs/ui/windows",
+      "zh": "https://mygo.run/zh/docs/ui/windows",
+      "translated": true,
+      "sha": "a33993c08d1d0c0b"
+    },
+    "updates": {
+      "title": "Auto-updates",
+      "file": "docs/updates.md",
+      "url": "https://mygo.run/docs/updates",
+      "zh": "https://mygo.run/zh/docs/updates",
+      "translated": true,
+      "sha": "e2441fccc6d296a1"
+    },
+    "windows": {
+      "title": "Windows",
+      "file": "docs/windows.md",
+      "url": "https://mygo.run/docs/windows",
+      "zh": "https://mygo.run/zh/docs/windows",
+      "translated": true,
+      "sha": "6207c6ab683715f7"
+    }
+  }
+}

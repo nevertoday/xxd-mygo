@@ -1,0 +1,118 @@
+---
+layout: ../../../layouts/Lesson.astro
+lesson: 2
+checked: v1.0.0-beta.10
+tldr: Use a few plain sentences to have the agent turn the template into Days Until, then have it prove the result with tests and a picture
+description: "Beginner lesson 2: tell the agent in plain words what Days Until should do, have it run go test and go tool mygo vet, and get a picture of the window drawn by a test. When it gets something wrong, you can tell, and you know what to say."
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Reply from "../../../components/Reply.astro";
+import Shot from "../../../components/Shot.astro";
+import Quiz from "../../../components/Quiz.astro";
+import Checkpoint from "../../../components/Checkpoint.astro";
+
+The window from the last lesson shows a **Hello!** line and a counter. That's the template. In this lesson you replace it with what you actually want: name a thing, pick a date, and it tells you how many days are left.
+
+The change itself takes one request. The hard part is something else. When an <Term k="智能体" /> finishes, it says "done", and you don't read code, so why would you believe it? When we built this practice app ourselves, its first version was wrong, and you'll see the error messages from that run below.
+
+<mark><strong>"It says it's done" doesn't count. A last test line that says ok, and a picture that shows what you asked for, do.</strong></mark>
+
+## Say what you want, and say what counts as done
+
+If you closed the terminal, get back in first: open it, use `cd` and the folder drag to go into `mygo-practice` (not the `days-until` inside it), and type the agent's start command. It may not remember the last lesson, and that's fine, because the request below says everything it needs. The three dashed items are yours to change:
+
+<Copy id="l2-days" code={"Turn the days-until project from the template into Days Until. I type a thing, pick a date and click \"Add\", and it appears in a list below. The list is sorted by date, soonest first, and each row says \"N days left\", \"Today\" or \"N days ago\", with a \"Delete\" button at the end. When I close the app and open it again, what I entered is still there.\n\nBefore you change anything, read the notes MyGo put in the project under .agents/skills/.\n\nWhat counts as done: go test passes, and go tool mygo vet . prints nothing. I want a test for each of these four: adding, counting the days, deleting, and saving then reading back.\n\nThen show me the result: have a test draw the window to a PNG file with three sample rows, \"[[Hand in the report]]\", \"[[Mum's birthday]]\" and \"[[Rent due]]\", tell me where the file is, and reveal it in Finder for me. If any step fails, show me the error as it is and say what you plan to change."} />
+
+That request has three parts: what you want, what counts as done, and how you get to see it. Leave out the last two and the agent still hands something in, but you have no way to accept or reject it.
+
+"What counts as done" names two checks. You met `go test` in the last lesson. `go tool mygo vet .` is a check-up MyGo gives the interface code, looking for things that compile but are written the wrong way. In our test on an Apple-silicon Mac it printed nothing when everything was fine, so no output means it found no problem. As for `.agents/skills/`, those are notes for agents that MyGo placed in the project when it was created. The request names them so the agent doesn't write from an out-of-date memory.
+
+Most of what it changes is in one file, `main.go`. Here's a glimpse of what it wrote. You don't need to follow it. It's enough to spot a text field, a date and an **Add** button:
+
+```go
+ui.Row().Style(s.Gap(8), s.Align(s.End)).Children(func() {
+	ui.TextInput(a.name).Placeholder("e.g. Hand in the report").OnSubmit(a.add).Label("What").Style(s.Grow(1))
+	ui.DateInput(a.date).Label("Date")
+	ui.PrimaryButton("Add").OnClick(a.add)
+})
+```
+
+## It got it wrong the first time, and that's normal
+
+Our version was written by Claude from MyGo's docs. When the first version came in and the checks ran, it didn't compile. Compiling is the step that turns code into an app, and if one spot in the code doesn't fit, the step stops. This is the error:
+
+<Reply title="The error in the terminal (reproduced in our test, as it appeared)" code={"./main.go:126:95: ui.TextInput(a.name).Placeholder(\"e.g. Hand in the report\").Label(\"What\").Style(s.Grow(1)).OnSubmit undefined (type ui.Element has no field or method OnSubmit)"} />
+
+It changed one spot, and a second error came up:
+
+<Reply title="The second error, after the fix (in our test, shortened)" code={"cannot use func(string) {…} as func() value in argument to ...OnSubmit"} />
+
+Both are about the `OnSubmit` in the code above: once it was written in the wrong place, and once it was given the wrong kind of value. You don't need to understand any of that. What matters is that `go test` and `go tool mygo vet .` stopped both before any window opened. Code that doesn't compile can't become an app, so you never get handed a broken window. The other kind of mistake, where the code compiles but counts the days wrong, is caught by checks inside the tests, like "a thing 16 days away should say 16 days left". That's why the request asks for tests.
+
+How can you tell whether it passed? Read the last line of `go test`. A pass starts with `ok`, and a failure has `FAIL` in it.
+
+Most of the time the agent reads the error and keeps fixing. If it stops, or says "that should do it" without an `ok` to show, give it this:
+
+<Copy id="l2-fix" code={"The tests haven't passed yet. Read the error as it is, tell me what's wrong, fix it, and run go test and go tool mygo vet . again until the last line of go test is ok and vet prints nothing. Don't skip the tests, and don't delete a test to make them pass."} />
+
+To learn which lines of an error to hand over, see [what to do when the build fails](/en/howto/build-error/).
+
+## Check the picture
+
+Once the tests pass, the agent shows you the picture in Finder. Open it. It should look much like this one:
+
+<Shot src="days-until/days-en.png" alt="The Days Until window: a text field, a date and an Add button on top, and three rows below that say Hand in the report 5 days left, Mum's birthday 16 days left and Rent due 23 days left, each with a Delete button" caption="Our version of Days Until. This isn't a screenshot: a test drew it, with the tester's tt.Image() from the official docs, which is how you see the interface without opening a window. The 12/9/2026 in the date field is the tester's US style, and a real window follows your system's region format." w={480} h={330} />
+
+Check three things: are your three items there, is the soonest one on top, and does the day count hold up when you work one out yourself? If something's off, say so directly, for example "Rent due should come last", then have it run the tests and draw the picture again. This stays useful from here on, and [this how-to](/en/howto/window-picture/) is all about it.
+
+## Open the window and try it yourself
+
+When the picture is right, you open the window yourself again, as in the last lesson: press ⌘N in the terminal for another window, `cd` into `days-until`, and run `go tool mygo dev`. If the one from the last lesson was never closed, it has already switched to the new version by itself.
+
+The list in the window is empty, and that's correct: the three sample rows in the picture exist only in the test. Type a thing, pick a date, click **Add**. Add another, then click **Delete** on its row. Now quit the app and run `go tool mygo dev` once more. The item you didn't delete is still there, which shows it really was saved.
+
+Keep the window open, go back to the agent's terminal window, and ask for a small change, such as "make the days-left text a bit bigger". As soon as it saves, <Term k="热重载" /> kicks in: in our test the app restarted by itself about two seconds later with the new look. If this change is wrong and doesn't compile, the official docs say the previous build keeps running until a fix compiles.
+
+<Quiz q={"The agent says \"all fixed\". Which of these best shows it really is?"} options={["It sounds certain and lists a lot of changes", "The last line of go test is ok, and the picture shows what I asked for", "The code it pasted looks neat"]} answer={2} why="Tone and tidy code aren't evidence. A test means it clicked the buttons and counted the days on your behalf, and the picture is the interface seen with your own eyes. You can judge both without reading code." />
+
+<strong>Just for fun (optional)</strong>: have it give the "Today" row a colour that stands out, then run the tests and draw a new picture as before. Skipping this won't affect the next lesson.
+
+<Checkpoint id="lesson-2" items={["The last line of go test starts with ok, and go tool mygo vet . printed nothing", "The picture from the agent has my three items, soonest on top", "I added a thing in the window myself, and deleted one", "After quitting the app and opening it again, the thing I added is still there"]} />
+
+You now have a Days Until that really works, and a way to accept work without reading code: have it write tests, read the last line, then look at the picture. The next lesson packages it into an app that opens with a double-click and sits in your Applications folder.
+
+## If something's off
+
+<Q q="It has tried several rounds and the tests still fail.">
+
+Have it stop first, and say: "List the current error and the fixes you've already tried. Change one thing at a time and run the tests after each." MyGo is in beta, so the way of writing things that an agent remembers may be out of date. Remind it to read the notes in `.agents/skills/` and the [official docs](https://mygo.run/docs/ui). There's more in [what to do when the build fails](/en/howto/build-error/).
+
+</Q>
+<Q q="It says it doesn't know how to draw the window to a picture.">
+
+Tell it this: MyGo's tester can render the last frame to an image, and the official [testing page](https://mygo.run/docs/ui/testing) shows how. Have it follow that page and save the image as a PNG. [See the interface without opening a window](/en/howto/window-picture/) has wording you can use.
+
+</Q>
+<Q q="The date field in the picture reads 12/9/2026, and that's not how I write dates.">
+
+Nothing is wrong. In our test the tester used the US style, and the date field in a real window follows the region format in your system settings. Open the window and you'll see.
+
+</Q>
+<Q q="The window still shows Hello! and the counter.">
+
+You're looking at the one that was opened before the change. Press Ctrl+C in the terminal window that's running `go tool mygo dev`, run it again, and look for a `✓ Built` line.
+
+</Q>
+<Q q="After quitting and reopening, what I added is gone.">
+
+Tell the agent exactly that, and add: "Saving and reading back needs a test. Fix it and show me `go test` passing." For where the app keeps things and how to confirm it, [make the app remember things](/en/howto/save-data/) goes into more detail.
+
+</Q>
+<Q q="I want to build something other than Days Until.">
+
+It's worth finishing the three lessons as written first, so you have one example that went all the way through, and then switching to your own tool. For how to put your idea into words when you get there, see [step 3 of the full guide](/en/guide/3-talk/).
+
+</Q>

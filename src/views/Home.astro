@@ -1,0 +1,102 @@
+---
+// 每一课末尾的检查点 id 固定是 lesson-<n>（见 docs/MAINTAINING.md）：读者都勾上以后，这里的课名后面出现「做完了」（Site.astro 的脚本读同一份本地存储）。
+// 首页：先对新手说话（你是不是也这样 → 新手三课），再给做完三课的人几条路进完整教程（TRACKS），然后是适不适合、官方资料在哪、提问和讨论。
+// 开头那张图是练手应用「倒数日」的窗口（中文页 public/img/days-until/days.png，其他语言 days-en.png，都是 960×660，测试里画出来的，见 docs/TRIAL.md）。
+// 文字在 src/data/ui.js 的 home（另外 8 种语言在 src/l10n/<语言>/ui.json）；还不是全站的语言，完整教程和 How-to 链到英文版。
+// 完整教程还没写好的步骤（nav.js 里 ready: false）不给链接，和左侧导航一样显示「编写中」。
+import Site from "../layouts/Site.astro";
+import Contact from "../components/Contact.astro";
+import { LESSONS, lessonHref, STEPS, stepHref, link, langOf, fullLang, isFull, t, MYGO_DOCS, MYGO_REPO } from "../data/nav.js";
+import { ui } from "../data/ui.js";
+import { fmt } from "../l10n/load.js";
+
+const lang = langOf(Astro.url.pathname);
+const fl = fullLang(lang);
+const hl = fl === lang ? undefined : fl;
+const S = ui(lang);
+// TRACKS 的图标和对应的完整教程步骤（文字在 ui.js 的 home.TRACKS，顺序一样）
+const TRACK_ICONS = ["Compass", "MessageSquare", "Package"];
+const TRACK_STEPS = [[0, 1, 2], [3, 4], [5, 6, 7]];
+const C = { ...S.home, TRACKS: S.home.TRACKS.map(([h, p], i) => [TRACK_ICONS[i], h, p, TRACK_STEPS[i]]), stepLink: (n, title) => fmt(S.home.stepLink, { n, title }) };
+const headings = [["h-pain", C.painH], ["h-lessons", C.lessonsH], ["h-tracks", C.tracksH], ["h-fit", C.fitH], ["h-official", C.officialH]].map(([slug, text]) => ({ slug, text, depth: 2 }));
+---
+<Site title={S.site.brand} headings={headings}>
+  <div class="home">
+    <h1>{C.h1}</h1>
+    <p class="home__lead">{C.lead[0]}<mark>{C.lead[1]}</mark>{C.lead[2]}</p>
+    <div class="home__cta">
+      <a class="xxd-btn" data-variant="primary" id="home-cta" href={lessonHref(LESSONS[0], lang)} data-href={lessonHref(LESSONS[0], lang)} data-label={C.cta} data-resume={S.progress.resume} data-next={S.progress.next}><span>{C.cta}</span><i data-xxd-icon="ArrowRight" data-size="16"></i></a>
+      <a class="xxd-btn" data-variant="ghost" href={link("/howto/", fl)} hreflang={hl}>{C.ctaHowto}</a>
+    </div>
+    <p class="home__note">{C.ctaNote}</p>
+    <figure class="shot home__shot">
+      <img src={link(lang === "zh" ? "/img/days-until/days.png" : "/img/days-until/days-en.png")} alt={C.shotAlt} width="480" height="330" decoding="async" />
+      <figcaption>{C.shotCap}</figcaption>
+    </figure>
+
+    <section aria-labelledby="h-pain">
+      <h2 id="h-pain">{C.painH}</h2>
+      <ul class="pain">{C.PAIN.map((p) => <li>{p}</li>)}</ul>
+    </section>
+
+    <section aria-labelledby="h-lessons">
+      <h2 id="h-lessons">{C.lessonsH}</h2>
+      <p>{C.lessonsP}</p>
+      <ol class="xxd-steps roadmap" data-vertical aria-label={C.lessonsLabel}>
+        {LESSONS.map((s) => (
+          <li class="xxd-steps__item" data-lesson-check={`${lang === "zh" ? "" : lang + "-"}lesson-${s.n}`}>
+            <span class="xxd-steps__mark" aria-hidden="true">{s.n}</span>
+            <span class="xxd-steps__text">
+              <a class="xxd-steps__title xxd-steps__link" href={lessonHref(s, lang)}>{t(s, "title", lang)}</a><span class="xxd-badge roadmap__done">{C.lessonDone}</span>
+              <span class="xxd-steps__desc">{t(s, "minutes", lang)} · {t(s, "sum", lang)}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p class="roadmap__all" hidden><i data-xxd-icon="CircleCheck" data-size="18"></i>{C.lessonsAllDone}</p>
+      <button class="progress-reset" id="progress-reset" type="button" hidden data-label={S.progress.reset} data-sure={S.progress.resetSure} data-cleared={S.progress.resetDone}>{S.progress.reset}</button>
+    </section>
+
+    <section aria-labelledby="h-tracks">
+      <h2 id="h-tracks">{C.tracksH}</h2>
+      <p>{C.tracksP}</p>
+      {!isFull(lang) && <p class="home__note">{S.partial.devNote}</p>}
+      <div class="flow">
+        {C.TRACKS.map(([icon, h, p, steps]) => (
+          <div class="flow__box">
+            <i class="flow__icon" data-xxd-icon={icon} data-size="20"></i>
+            <p class="flow__title">{h}</p>
+            <p class="flow__desc">{p}</p>
+            <ul class="flow__how" aria-label={C.tracksLabel}>
+              {(steps as number[]).map((n) => STEPS.find((s) => s.n === n)!).map((s) => (
+                <li>{s.ready
+                  ? <a href={stepHref(s, fl)} hreflang={hl}>{C.stepLink(s.n, t(s, "title", fl))}</a>
+                  : <>{C.stepLink(s.n, t(s, "title", fl))}<span class="xxd-badge roadmap__pending">{C.pending}</span></>}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="h-fit">
+      <h2 id="h-fit">{C.fitH}</h2>
+      <div class="fit">
+        <div class="route"><h3><i data-xxd-icon="CircleCheck" data-size="18"></i>{C.yesH}</h3><ul>{C.YES.map((y) => <li>{y}</li>)}</ul></div>
+        <div class="route"><h3><i data-xxd-icon="CircleX" data-size="18"></i>{C.noH}</h3><ul>{C.NO.map((y) => <li>{y}</li>)}</ul></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-official">
+      <h2 id="h-official">{C.officialH}</h2>
+      <p>{C.officialP[0]}</p>
+      <ul class="home__official">
+        <li><a class="xxd-link" href={MYGO_DOCS.zh} hreflang="zh-CN">{C.officialP[1]}</a></li>
+        <li><a class="xxd-link" href={MYGO_DOCS.en} hreflang="en">{C.officialP[2]}</a></li>
+        <li><a class="xxd-link" href={MYGO_REPO}>{C.officialP[3]}</a></li>
+      </ul>
+    </section>
+
+    <Contact />
+  </div>
+</Site>

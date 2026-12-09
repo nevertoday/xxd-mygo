@@ -1,0 +1,91 @@
+---
+layout: ../../layouts/Lesson.astro
+lesson: 3
+checked: v1.0.0-beta.10
+tldr: 把倒数日打包成一个双击就能开的应用放进「应用程序」，并说得清发给别人为什么会被拦、有哪几条路
+description: 新手第三课：让智能体用 go tool mygo build 打包倒数日，把它放进「应用程序」，再弄明白发给别人时 macOS 的门禁为什么会拦，以及把它交到别人手里的四条路。
+---
+import Callout from "../../components/Callout.astro";
+import Term from "../../components/Term.astro";
+import Q from "../../components/Q.astro";
+import Copy from "../../components/Copy.astro";
+import Reply from "../../components/Reply.astro";
+import Quiz from "../../components/Quiz.astro";
+import Checkpoint from "../../components/Checkpoint.astro";
+
+这一课结束的时候，倒数日会待在你的「应用程序」里，和别的软件排在一起：双击就开，不用终端，也不用智能体。
+
+做到这一步只要一句话。然后还有一件事值得提前弄明白：哪天你想把它发给朋友，对方的 Mac 多半不让打开。那不是你做坏了，后半课讲为什么，以及有哪几条路。
+
+## 打包只要一句话
+
+到现在为止，倒数日都是靠 `go tool mygo dev` 开起来的开发版。<Term k="打包" />是把项目变成一个独立的应用。回到 `mygo-practice` 里的<Term k="智能体" />那边（关过终端的话，照上一课开头的办法回来），跟它说：
+
+<Copy id="l3-build" code={"倒数日可以打包了。先在 days-until 里跑一遍 go test，过了再运行 go tool mygo build。打完告诉我三件事：生成了哪几个文件，各在哪个文件夹里，各有多大。"} />
+
+在一台 Apple 芯片的 Mac 上实测，终端里是这样的：
+
+<Reply title="终端里印出来的（实测，照原样；用时每次不同）" code={"  MyGo!!!!! v1.0.0-beta.10  build\n\n  ○ Compiling darwin/arm64\n  ✓ Compiled darwin/arm64  3.0s\n  ○ Signing 倒数日.app\n  ✓ Signed 倒数日.app  104ms\n  ○ Creating dao-shu-ri-0.1.0-arm64.dmg\n  ✓ Created dao-shu-ri-0.1.0-arm64.dmg  7.6s\n\n  ✓ Built 倒数日 0.1.0 in 11.2s\n\n    build/darwin-arm64/\n      倒数日.app                       10.3 MB\n      dao-shu-ri-0.1.0-arm64.dmg     3.4 MB"} />
+
+在访达里打开 `mygo-practice/days-until/build/`，里面那个文件夹里有两样东西。`倒数日.app` 就是应用本身。`.dmg` 是一个磁盘映像，照官方文档的说法，打开它会看到一个窗口，请人把应用拖进「应用程序」，平时下载的 Mac 软件多半就是这个样子。
+
+打开 `.dmg`，把倒数日拖进「应用程序」，然后到那里双击它。<strong>窗口开了。这是你的应用</strong>：从一个空文件夹开始，你没写一行 Go，它现在和电脑上别的软件一样，随时点开就能用。
+
+列表是空的，上一课加的那几条不在，这是对的。它们还在开发版「倒数日 Dev」那边：实测里两边的数据各放一个文件夹，互不影响。只有一种情况例外，官方文档写明，要是代码里自己另设了应用的名字，两边会用同一个文件夹，那样列表里带着上一课的内容也正常。
+
+## 为什么到了朋友那里打不开
+
+再看一眼刚才的输出，里面有一行 `Signed 倒数日.app`。<Term k="签名" />是盖在应用上的一个章，说明「这是谁做的」。你没有向 Apple 登记过身份，所以 MyGo 默认盖的是一种临时签名（英文叫 ad hoc），上面没有名字。
+
+Mac 上有一道叫<Term k="门禁" />（Gatekeeper）的安全检查。照 Apple 的说明，它查的是从外面来的软件，比如下载的、别人发来的：是谁做的，Apple 检查过没有。临时签名两样都答不上来。MyGo 的[官方文档](https://mygo.run/zh/docs/distribution)是这样写的：临时签名的应用，在打包它的那台 Mac 上能运行，到了别的 Mac 上会被门禁拦住。你自己打包出来的不算从外面来的，所以在你这里能开；同一个文件发到朋友那里，就成了外面来的。
+
+<mark><strong>所以朋友打不开，不是你的应用坏了，也不是他的电脑坏了：这个应用没有人替它担保，他的 Mac 做了它该做的事。</strong></mark>
+
+macOS 给使用者本人留了放行的入口，[Apple 的说明页](https://support.apple.com/zh-cn/102445)上有。那是收到应用的人自己的决定，本站不带着做。
+
+## 交到别人手里的四条路
+
+1. <strong>就在自己的 Mac 上用。</strong>给自己做的小工具，大多数到这一步就够了。想在自己的另一台 Mac 上用，也算这一条：在那台上装好 Go，把项目文件夹拷过去，自己在终端里 `cd` 进去运行 `go tool mygo build`，不用装智能体。这是从官方文档那句话推出来的，我们没有在第二台 Mac 上试过；记下的数据不会跟着项目过去。
+2. <strong>打成网页版，发一个网址。</strong>`go tool mygo build -platform web` 会生成一个 `build/web/` 文件夹，朋友用浏览器打开就行，什么都不用装。实测它在 Chrome 里能显示出界面，数据能不能存住没有测。怎么做看[打成网页版](/howto/web-build/)。
+3. <strong>对方用 Windows，就打一个 Windows 版。</strong>在 Mac 上运行 `go tool mygo build -platform windows/amd64`，实测能得到一个 `.exe`。我们没有在 Windows 上运行过它，细节在[在 Mac 上打出 Windows 版](/howto/windows-build/)。
+4. <strong>Developer ID 签名，加上<Term k="公证" />。</strong>这是把 Mac 应用正式交给别人的路：加入 Apple Developer Program（付费，条件以 [Apple 官网](https://developer.apple.com/cn/programs/)为准），用 Developer ID 签名，再交给 Apple 检查一遍，也就是公证。这条路本站没有实测过，[发给另一台 Mac](/howto/share-mac/) 讲了它要准备什么。
+
+最常见的情况是朋友也用 Mac，你又不打算加入那个付费计划。那就先试第 2 条。网页版要放到网上才有网址，放的地方叫静态网页托管，就是替你把一个文件夹放上网、给你一个网址的服务。这一步我们没有实测，可以先让智能体把路摆出来：
+
+<Copy id="l3-host" code={"我想把 build/web/ 这个文件夹放到网上，让朋友用一个网址就能打开。我没有放网页的地方。先别动手：告诉我有哪几种免费的办法，各要我注册什么，推荐一种，等我选了再一步一步带我做。"} />
+
+<Quiz q="你把打包好的倒数日发给朋友，他的 Mac 不让打开。最可能是因为什么？" options={["文件在传的路上坏了，重发一次就好", "应用只有默认的临时签名，没有 Developer ID 签名和公证，门禁把它拦下了", "朋友的 Mac 上没有装 Go"]} answer={2} why="重发多少次都一样，因为应用还是那个应用：没有 Developer ID 签名，也没有公证。用打包好的应用也不需要装 Go，Go 只在做应用的那台电脑上要。" />
+
+<strong>顺手玩一下（可选）</strong>：让智能体运行 `go tool mygo build -platform web`，再请它说说 `build/web/` 里每个文件是干什么的。这一步只是看看，不做也算学完。
+
+<Checkpoint id="lesson-3" items={["build 文件夹里有 倒数日.app 和一个 .dmg", "倒数日在我的「应用程序」里，双击就开了", "我说得出它为什么到了别人的 Mac 上会被拦", "我知道那四条路，并且想好了自己用哪一条"]} />
+
+三课做完了。你有了一个自己的桌面应用，知道怎么验收智能体干的活，也知道把它交到别人手里有哪几条路。接下来该做你自己想要的那个小工具了：先看[怎么跟智能体说清楚你要什么](/guide/3-talk/)；遇到具体的事，去翻 [How-to](/howto/)。
+
+## 不对怎么办
+
+<Q q="打包那一步报错了。">
+
+把终端里的报错原样交给智能体，让它先运行 `go test`，测试过了再重新打包。测试都不过的项目，先回到上一课的办法把它修好。
+
+</Q>
+<Q q="build 里的文件夹不叫 darwin-arm64。">
+
+这个名字跟着电脑走。官方文档写的规律是 `build/<系统>-<芯片>/`，Apple 芯片的 Mac 上是 `darwin-arm64`，别的电脑上会是别的名字。认准里面的 `.app` 和 `.dmg` 就行。
+
+</Q>
+<Q q="我想把开发时加的那几条搬到正式版里。">
+
+两边各存各的：实测里，开发版的数据在 `~/Library/Application Support/倒数日 Dev/`，正式版的在 `~/Library/Application Support/倒数日/`。最省事的办法是在正式版里重新加一遍；数据存在哪、怎么看，[让应用记住东西](/howto/save-data/)有讲。
+
+</Q>
+<Q q=".dmg 的名字为什么是 dao-shu-ri？">
+
+文件名和系统里显示的名字，来自项目里 `mygo.json` 记的应用名。名字是中文的时候，实测 `.app` 保留中文，`.dmg` 的文件名用的是拼音。窗口标题和界面上那行大字不在这里，它们写在代码里。想改名字、图标和版本号，看[这篇 How-to](/howto/name-icon/)。
+
+</Q>
+<Q q="应用程序里的倒数日是旧的，我后来又让智能体改过。">
+
+打包是拍一张快照，之后的改动不会自己进去。让智能体再运行一次 `go tool mygo build`，把新的那个拖进「应用程序」换掉旧的。
+
+</Q>

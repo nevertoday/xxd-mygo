@@ -1,0 +1,65 @@
+{
+  "before": {
+    "title": "Before you start",
+    "items": [
+      [
+        "Is this MyGo's official site?",
+        "No. This is an unofficial beginner tutorial. It has no connection to MyGo's author and doesn't speak for them. The official material lives in two places: the docs at [mygo.run/docs](https://mygo.run/docs) and the code at [github.com/egoist/mygo](https://github.com/egoist/mygo). The two do different jobs: the official docs are an API reference for developers who know Go, and this site covers how someone who doesn't write Go has an agent build a small tool with it. Every statement about MyGo here comes either from the official docs or from our own test on an Apple-silicon Mac, and the second kind always says it's from our test. Questions and bugs about MyGo itself belong in MyGo's own repository."
+      ],
+      [
+        "I can't code at all. Can I really build something?",
+        "Yes, with one clarification about what \"can\" means. The code is written by an agent, an AI such as Claude Code or Codex that reads files, edits them and runs commands by itself. You don't write a line of Go, and this site doesn't teach Go syntax. Your part is three other things: saying what you want in plain words, reading the commands it proposes before you approve them, and checking that the result is right. None of the three needs you to read code. They do need you to be fine with opening a terminal, and willing to have the agent back up \"it's done\" with a test and a picture. What suits this approach is a small tool for yourself or a few people around you: one window, a few input boxes, a list. Start with [lesson 1](/en/start/1-first-window/). By the end of it there's a first window open on your computer."
+      ],
+      [
+        "Does it cost money? Which agent should I use?",
+        "MyGo itself costs nothing. It's open-source software under the MIT license, and Go is open source too. What costs money is the agent that does the work: it runs on your own subscription, and for how to sign up and what it costs, see each vendor's site ([Claude Code](https://claude.com/product/claude-code), [Codex](https://openai.com/codex/)). This site doesn't quote numbers or compare prices. As for which one, this site uses Claude Code and Codex as its examples, and the practice app in our test was written by Claude. If you already have one of them, start with that. One more possible expense only comes up much later: for your app to open on other people's Macs without being blocked, you need the Apple Developer Program, and for its cost see [Apple's site](https://developer.apple.com/programs/). If the app is only for you, you never need it."
+      ],
+      [
+        "I'm on Windows or Linux. Can I follow along?",
+        "MyGo supports them, but this site's steps haven't been verified on either. The official getting-started page says what to install on each of macOS, Windows and Linux, and a native UI project needs only Go. But every test behind this site was done on one Apple-silicon Mac, and we haven't walked a single step on Windows or Linux. So the \"what you'll see\" parts may differ for you, and the Mac-only material (.dmg, Gatekeeper, notarization) doesn't apply to you. You can have your agent follow the same approach, and where something differs, trust the official [Getting started](https://mygo.run/docs/getting-started) page. For installing system components on Linux, follow that page too."
+      ]
+    ]
+  },
+  "making": {
+    "title": "While you build",
+    "items": [
+      [
+        "An agent runs commands on my computer. Is that safe?",
+        "It depends on how you use it. ==The agent's commands really do run on your computer, so read what it proposes before you approve==. That matters more than anything else here. You don't have to understand every line. Remember a few signs that mean stop: it wants to delete something, it asks for your administrator password, it wants to install software the tutorial never mentioned, or it wants to touch something outside the practice folder. When that happens, ask it why, and if the answer isn't clear, don't approve. On this site's side, two things are in place. The MyGo commands on these pages all come from its official docs, and this site doesn't have you run anything that needs an administrator password or deletes things. And the three beginner lessons happen in a new, empty folder, so if it all goes wrong you can throw the folder away without regret. For how to state what you want and what the agent should leave alone, see [step 3 of the full guide](/en/guide/3-talk/)."
+      ],
+      [
+        "I typed the tutorial's commands. Why do I see something different?",
+        "Most likely the versions differ. MyGo 1.0 is still in beta, and in the three days from December 7 to 9, 2026 it went from beta.1 to beta.10, so what a command prints and which files it creates can change. Under each page title there's a small \"Checked on MyGo …\" badge that says which version that page's steps were run on. Compare it with the version your project uses first. The second common cause is a different machine: the times and sizes on these pages were measured on one Apple-silicon Mac and vary from run to run, and which lines `doctor` prints depends on what you have installed. The third is a command with `@latest` in it, which installs an old 0.x. See [Why @latest installs an old version](/en/howto/latest-trap/). If none of these explains it, paste what you see to the agent as it is, and tell it which version the tutorial was checked on."
+      ],
+      [
+        "Why do the commands all carry that long version number?",
+        "Because without it, Go hands you an old version. Go's documentation says latest selects the highest available release version, and a pre-release only when there are no release versions ([Go Modules Reference](https://go.dev/ref/mod#version-queries)). MyGo 1.0 is still a beta, which is a pre-release, so in our test asking for latest returned v0.11.1, whose APIs differ from 1.0. Every command in the official docs spells out the version. This site does the same, and it writes only the one version we checked (currently `v1.0.0-beta.10`). That way, following along gets you the version we tried, and not one released today that we haven't looked at. Once a project exists, its version is recorded in the project's own list and doesn't change by itself. For when an upgrade is worth it and how to do one, see [step 7 of the full guide](/en/guide/7-keep-up/)."
+      ],
+      [
+        "The agent says it's done. How do I know without reading code?",
+        "Have it produce three things you can read. The first is tests: MyGo's native UI can be tested without opening a window, clicking buttons and typing the way a user would, and you only check that the terminal ends with a pass. The second is vet, MyGo's own check, which prints nothing when all is well. The third is a picture: a test can draw the interface as an image, and one look tells you whether it's what you asked for. In our test the agent hit two compile errors while writing the practice app, and these checks stopped both before any window opened, so having it run them after every change is a habit that pays. The wording and examples are in [step 4 of the full guide](/en/guide/4-check/) and [See the interface without opening a window](/en/howto/window-picture/)."
+      ]
+    ]
+  },
+  "sharing": {
+    "title": "Packaging and sharing",
+    "items": [
+      [
+        "I sent it to a friend and their Mac won't open it. What now?",
+        "That's Gatekeeper, a security check in macOS, doing its job. Your app isn't broken. Gatekeeper checks software that was downloaded or sent to you. MyGo packages with an ad hoc signature by default, and the official docs say such an app runs on the Mac that built it and gets blocked on others. There are four routes. One: use it on your own Mac (if it's for a different Mac, you can install Go there and run the packaging command yourself, which we haven't tried on a second Mac). Two: build the browser version and send an address. Three: if they use Windows, build a Windows version. Four: a Developer ID signature plus notarization, the route for properly giving a Mac app to other people. It needs Apple's paid developer programme (for the cost, see [Apple's site](https://developer.apple.com/programs/)), and this site has not tested it. If your friend has a Mac and you don't want to join the programme, try route two first. Separately, macOS leaves the person using the Mac a way to let an app through, described on Apple's [support page](https://support.apple.com/en-us/102445). That's a decision for the person who received the app, and this site doesn't walk through it. What each route needs is in [Sending it to another Mac: why it gets blocked](/en/howto/share-mac/)."
+      ],
+      [
+        "Can I make a phone app?",
+        "The docs say yes, and this site hasn't tried. MyGo's README says the same app can also be built for iOS and Android, and the official docs have a set of pages for it ([Phones and tablets](https://mygo.run/docs/mobile)). It takes more setup than the desktop, though: according to that page, iOS needs a Mac with Xcode, and Android needs Android Studio with its developer tools. Our testing stops at desktop apps and the browser version, and we haven't walked the phone part, so this site doesn't go into it. If you only want a look at your small tool on a phone, [Build a version that runs in a browser](/en/howto/web-build/) is the closest route."
+      ],
+      [
+        "Can I share or sell the app I make?",
+        "MyGo's license doesn't stand in your way: it's the MIT License, which allows using, modifying, distributing and selling, on condition that the copyright and permission notices are kept. The text is the [LICENSE](https://github.com/egoist/mygo/blob/v1.0.0-beta.10/LICENSE) file in the repository. This isn't legal advice, and it covers only MyGo itself. If you do mean to sell, read the licenses of anything else you used as well, or ask someone who knows."
+      ],
+      [
+        "My friend uses Windows. Can I build them a copy on my Mac?",
+        "You can build one, but try it on a real Windows computer before you give it to them. The official docs say MyGo needs no cgo, so any machine compiles for every platform. In our test on an Apple-silicon Mac we built a Windows `.exe`. That Mac had no NSIS, so there was only the `.exe` and no installer, and the terminal printed a line saying so. What has to be said plainly: we have not run that `.exe` on Windows. One more point: the docs state that unsigned apps make Windows SmartScreen warn users, and signing needs a certificate. For how to set that up, see the official [Building and distributing](https://mygo.run/docs/distribution) page. The steps and what to watch for are in [Build the Windows version on a Mac](/en/howto/windows-build/)."
+      ]
+    ]
+  }
+}

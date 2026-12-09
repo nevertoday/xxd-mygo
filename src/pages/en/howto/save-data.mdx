@@ -1,0 +1,67 @@
+---
+layout: ../../../layouts/HowTo.astro
+slug: save-data
+step: 5
+time: 15 minutes
+for: Everything you entered is gone as soon as the app closes
+checked: v1.0.0-beta.10
+tldr: Have the app save its data in the folder the system sets aside for it, confirm with a close-and-reopen test that it remembers, and know where the file is.
+description: Where an app's data belongs (PathUserData from App.Path, and where that is on macOS, Windows and Linux), what to tell the agent, how a reopen test plus one try by hand confirm it remembers, and why the development app and the packaged app keep separate data.
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Reply from "../../../components/Reply.astro";
+
+You love reading and want the simplest possible reading log: one line per finished book, with the title, the day you finished and a sentence of what you thought. An <Term k="智能体" /> builds it quickly. You catch up on the seven books you've read this year in one sitting and close the window, pleased. The next day you open it, and not one line is left.
+
+The app isn't broken. You never asked it to remember. <mark>An app doesn't remember things by itself. When the window closes, what was in it is gone, unless you ask for it to be saved to disk, in the data folder the system sets aside for every app.</mark>
+
+## Where data belongs
+
+Every system keeps a place for an app's data, so you don't have to pick one. The official docs call it `PathUserData`. The app asks for it through `App.Path`, and it's created the first time it's used. These are the locations, from the official [application](https://mygo.run/docs/app) page:
+
+- macOS: `~/Library/Application Support/<app name>`
+- Windows: `%AppData%\<app name>`
+- Linux: `~/.config/<app name>`
+
+The leading `~` stands for your own home folder. The practice app, Days Until, saves this way. In our test on an Apple-silicon Mac it wrote its days to a text file called `days.json` in that folder, which was `~/Library/Application Support/倒数日/days.json` (we ran the Chinese-named version of the app, 倒数日).
+
+## What to say to the agent
+
+<Copy id="save-data-ask" code="Right now the reading log keeps nothing once the window closes. Please make it remember: save [[every time a book is added or removed]], to the folder the system sets aside for each app's data, not the project folder, and read it back when the app opens. Then write a test that proves it: add a book through the interface, open the app again from the same file, and the book is still there. The test should use a temporary folder and leave my real log alone. Finally, tell me the full path of the data file." />
+
+Keep the sentence about the temporary folder. Without it, every test run adds a book that doesn't exist to your real log.
+
+## How to confirm it remembers
+
+In two steps. First the test. The Days Until tests contain just such a passage: add an item through the interface, open the app again from the same file, and check the item is still there, all in a temporary folder. When the last line of `go test` starts with `ok`, it passed.
+
+That test earns its keep. We deliberately removed the line that saves in Days Until and ran the tests again, and it spoke up at once:
+
+<Reply title="Terminal output (from our test, shortened)" code={"--- FAIL: TestAddSaveRemove … saved []"} />
+
+Then try it by hand once: open the app, add a book, quit, open it again. If the book is there, you're done.
+
+## What you enter during development isn't in the packaged app
+
+One thing here can give you a fright. The official docs say the development app that `go tool mygo dev` opens gets `Dev` added to its name, so that its data stays apart from the installed app's. Days Until behaved that way in our test: during development the data was in `~/Library/Application Support/倒数日 Dev/`, while the app after <Term k="打包" /> used `~/Library/Application Support/倒数日/`.
+
+So the seven books you entered in the development window aren't in the packaged app, not one of them. They aren't lost. They're in the other folder. <u>Enter the records you really want to keep after packaging.</u> The docs note one exception: if the code sets the app's name itself, the two share one folder again.
+
+The app's name (the one in `mygo.json`) works the same way: the official docs say the name sets what the data folder is called. If you rename the app later, it looks in the folder with the new name, and the old records stay in the old folder. Renaming is covered in [Change the name, icon and version](/en/howto/name-icon/).
+
+## Stuck?
+
+<Q q="There's an extra file called window-state.json in the data folder. What is it?">
+<p>It isn't your data. In our test, the packaged Days Until wrote this file the first time it opened, to remember where the window was. Leave it there.</p>
+</Q>
+<Q q="I want the app to remember a password or a key. Does that go in this file too?">
+<p>No. The official docs say <code>mygo.Secrets</code> keeps small secrets like these in the system's own credential store (the login Keychain on macOS), encrypted by the system, unlike an ordinary file in the data folder. Tell the agent "keep the key in the system's keychain, not in the data file".</p>
+</Q>
+<Q q="Does saving still work in the browser version?">
+<p>We haven't tested it. The one thing we can say for sure: the official notes example states in its source that in browsers it keeps its content in memory only. If you want a browser version, read <a href="/en/howto/web-build/">Build a version that runs in a browser</a> first.</p>
+</Q>
+
+The app now remembers things, and you know where the file is. For what else a desktop app can have beyond its window, go back to [step 5 of the full guide](/en/guide/5-desktop/).

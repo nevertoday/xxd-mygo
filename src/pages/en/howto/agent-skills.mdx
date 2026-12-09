@@ -1,0 +1,80 @@
+---
+layout: ../../../layouts/HowTo.astro
+slug: agent-skills
+step: 3
+time: 10 minutes
+for: The project exists, and you'd like the agent to make fewer MyGo-specific mistakes
+checked: v1.0.0-beta.10
+tldr: Have the agent read the skill notes MyGo ships in the project before it changes anything, and know how those notes get updated and which files not to edit by hand.
+description: "What is in the .agents/skills/ folder that mygo init creates (in our test, two skills: mygo-maintenance and mygo-native-modules); whether an agent reads it by itself was not tested, so tell it to; a request you can use as written and a way to confirm; mygo install-skills refreshes the bundled skills, overwrites your edits to bundled files and keeps other files."
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Reply from "../../../components/Reply.astro";
+
+Someone learning a language had an <Term k="智能体" /> build a box of word cards: a word on the front, a click flips it to the meaning, and cards she knows go to one side. Day one went smoothly. A week later she opens a new conversation to add a "show only the ones I don't know" switch. This time the agent fiddles for ages, and the tests pass one minute and fail the next. A new conversation doesn't remember last week. Its knowledge of MyGo has slipped back to working from memory, and MyGo 1.0 is still in beta and written differently from what came before 1.0, so memory easily gets it wrong.
+
+<mark>When MyGo creates a project, it already puts notes for agents inside it. Whether an agent reads them by itself is something we haven't verified, so there's one dependable move: tell it to read them.</mark>
+
+## Where the notes are and what they say
+
+A project created with `mygo init` has a folder called `.agents/skills/`. Folders whose names start with a dot are hidden in the Mac's Finder by default, so you've probably never seen it, but the agent can.
+
+In our test on an Apple-silicon Mac, a project created from the native UI template had two skills in that folder, each with a `SKILL.md`:
+
+- `mygo-maintenance`: what to watch for when maintaining a MyGo app. The official CLI docs describe it as guidance on element lifetimes, stable identity, threading and testing. We read the file, and its last part also says how to verify after a change, for example by running `go tool mygo vet .` and the tests.
+- `mygo-native-modules`: for connecting parts written in Swift, Kotlin, Rust or Zig to the app. The file itself says this is experimental. A small tool doesn't need it.
+
+The official CLI docs mention only the first. The second is what we saw in the created project. You don't have to understand either, since they weren't written for people. You only need to know they exist and send the agent to them.
+
+## What to tell the agent
+
+Every time you open a new conversation and are about to have it change something, say this first:
+
+<Copy id="skills-read" code="Before you touch anything, read .agents/skills/mygo-maintenance/SKILL.md in this project from top to bottom. Then tell me two things in your own words: how it says to verify after changing the interface, and which ways of writing things it explicitly rules out. Follow it for this change. What I'd like changed: [[add a 'show only the ones I don't know' switch to the word card box]]. Give me your plan first and wait for my OK before you start." />
+
+Asking it to answer "in your own words" isn't busywork. It's how you confirm.
+
+## How to confirm it really read them
+
+Its answer should contain things found only in that file. This is an illustration, not a quote:
+
+<Reply code={`I've read it. Two points that matter for this change:
+
+Verifying: click through it as a user would with the windowless tester, then run go tool mygo vet . and go test, and call it finished only when both pass.
+
+Ruled out: interface elements may only be created inside a view, never built on the spot in a button's handler; anything that changes belongs in a signal, and can't be read once in the view and then forgotten.
+
+So I'll keep "show only the ones I don't know" in a signal and let the list follow it. I'll add a test first, then make the change. OK?`} />
+
+You don't have to judge whether that's technically right. Look for three things: it mentions `vet` and the tests, it can name specific things not to do instead of saying "I'll follow best practices", and it's waiting for your OK. With all three, let it start. When it finishes, it should do what it just said, run `go tool mygo vet .` and the tests, and give you the results.
+
+## How the notes get updated
+
+Skills follow MyGo's version. The official docs say `mygo install-skills` installs or updates the skills bundled with the version you're running into the project's `.agents/skills/`. Run it again after upgrading MyGo and the notes are refreshed too. In a native UI project the command is written:
+
+```sh
+go tool mygo install-skills
+```
+
+In our test it finished by printing one line, `Installed skills in .agents/skills`. When to run it is covered in [Upgrade MyGo](/en/howto/upgrade/).
+
+<Callout type="warn">
+<u>Don't edit the bundled `SKILL.md` by hand</u>. The official docs state that this command overwrites the bundled files, including your edits to them, while other skills and extra files you added are kept. We tried it: a line added to the end of the bundled `SKILL.md` was gone after the run, and a separate skill folder and an extra file we had put there were still in place. If you have notes of your own for the agent, keep them in another file.
+</Callout>
+
+## Stuck?
+
+<Q q="I can't find .agents in the folder.">
+<p>Its name starts with a dot, and Finder hides folders like that by default. There's no need to make it visible. Just ask the agent: "List the files under .agents/skills/." If it says the folder doesn't exist, the project may not have been created with <code>init</code>. Have it run <code>go tool mygo install-skills</code> to install a copy, and read the command it proposes before approving.</p>
+</Q>
+<Q q="Doesn't my agent read this folder by itself anyway?">
+<p>It might, but we haven't tested whether any agent does, so this site doesn't claim it. Telling it costs you one typed line, and then you know the file was read.</p>
+</Q>
+<Q q="It read the notes, and the result is still wrong.">
+<p>Reading the notes doesn't make it error-free. It only cuts down the kinds of mistake specific to MyGo. Right or wrong is still decided by the tests and <code>vet</code>, and when they fail, hand it the output exactly as printed. How to make it check itself every time is in <a href="/en/guide/4-check/">step 4</a>.</p>
+</Q>
+
+This whole page comes down to one sentence: in a new conversation, have it read `.agents/skills/mygo-maintenance/SKILL.md` first, then talk about the change. Save that request and paste it in at the start each time.

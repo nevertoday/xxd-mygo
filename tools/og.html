@@ -1,0 +1,100 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>og</title>
+<style>
+  /* 接近白的画布、墨色字、荧光笔一样的淡黄带。右边是本站标志（public/favicon.svg，一个窗口：上面一条标题栏，下面是窗口的框）的放大线描版；左下品牌行用实心的标志本身 */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body { background: #fafaf8; color: #111; font-family: "PingFang SC", "Avenir Next", sans-serif; position: relative; }
+  .copy { position: absolute; left: 88px; top: 50%; transform: translateY(-54%); }
+  h1 { font-weight: 600; line-height: 1.12; letter-spacing: -.01em; white-space: nowrap; display: inline-block; }
+  h1 em { font-style: normal; background: linear-gradient(transparent 60%, #fce6c4 60%, #fce6c4 94%, transparent 94%); padding: 0 .04em; }
+  .sub { margin-top: 30px; font-size: 38px; font-weight: 500; color: #6d6b67; }
+  .key { position: absolute; right: 104px; top: 166px; width: 280px; height: 280px; filter: drop-shadow(0 18px 24px rgba(17, 17, 17, .08)); }
+  .key svg { display: block; width: 100%; height: 100%; }
+  .brand { position: absolute; left: 88px; bottom: 56px; font-size: 26px; font-weight: 600; display: flex; align-items: center; gap: 14px; }
+  .brand svg { width: 30px; height: 30px; }
+  /* Wiki 条目的卡（?kind=wiki）：分组、条目名、一句话，在品牌行上方的区域里竖着居中；右边的标志缩小，给文字让出宽度 */
+  .group { display: none; }
+  .wiki .copy { top: 72px; bottom: 128px; width: 800px; transform: none; display: flex; flex-direction: column; justify-content: center; }
+  .wiki .group { display: block; margin-bottom: 26px; font-size: 30px; font-weight: 600; color: #6d6b67; }
+  .wiki h1 { display: block; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+  .wiki .sub { margin-top: 30px; font-size: 36px; line-height: 1.45; text-wrap: pretty; color: #3d3c39; }
+  .wiki .sub.clamp { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+  .wiki .key { right: 100px; top: 196px; width: 196px; height: 196px; }
+</style>
+</head>
+<body>
+<div class="copy"><p class="group" id="group"></p><h1 id="h1"></h1><p class="sub" id="sub"></p></div>
+<svg width="0" height="0" style="position:absolute"><symbol id="mark" viewBox="0 0 20 20"><rect width="20" height="20" fill="#111"/><path fill="#fff" fill-rule="evenodd" d="M3 4H17V6.5H3ZM3 8H17V16H3ZM4.5 9.5V14.5H15.5V9.5Z"/></symbol></svg>
+<div class="key"><svg viewBox="0 0 280 280" aria-hidden="true">
+  <rect x="5" y="5" width="270" height="270" rx="30" fill="#fff" stroke="#111" stroke-width="10"/>
+  <path fill-rule="evenodd" d="M44 58H236V92H44ZM44 112H236V222H44ZM64 132V202H216V132Z" fill="#111"/>
+</svg></div>
+<div class="brand"><svg aria-hidden="true"><use href="#mark"/></svg><span id="brand"></span></div>
+<script>
+  // 两种卡：全站的卡（?lang=zh|en）；Wiki 条目的卡（?kind=wiki&lang=…&title=…&one=…&group=…，文字由 src/data/og.js 传进来，已去掉行内标记）
+  const q = new URLSearchParams(location.search);
+  const lang = q.get("lang") === "en" ? "en" : "zh";
+  const h1 = document.getElementById("h1");
+  const sub = document.getElementById("sub");
+  const EN_FONT = '"Avenir Next", sans-serif';
+  if (q.get("kind") === "wiki") wikiCard(); else siteCard();
+
+  function siteCard() {
+    // 标题是首页那句话；副标题是新手三课各做成的那件事
+    const SUB = { zh: "让智能体开出第一个窗口 · 改成你的倒数日 · 打包", en: "An agent opens the first window · make it yours · package it" };
+    const BRAND = { zh: "MyGo 新手教程 · 非官方", en: "MyGo for beginners · unofficial" };
+    const COPY = {
+      zh: "不会 Go<br><em>也能做出应用</em>",
+      en: "No Go needed<br><em>to build an app</em>",
+    };
+    h1.innerHTML = COPY[lang];
+    if (lang === "en") { h1.style.fontFamily = EN_FONT; h1.style.fontWeight = "800"; }
+    sub.textContent = SUB[lang];
+    document.getElementById("brand").textContent = BRAND[lang];
+    let size = 128;
+    h1.style.fontSize = size + "px";
+    while (h1.getBoundingClientRect().width > 740 && size > 60) h1.style.fontSize = (size -= 2) + "px";
+    sub.style.whiteSpace = "nowrap"; sub.style.display = "inline-block";
+    let ss = 34; sub.style.fontSize = ss + "px";
+    while (sub.getBoundingClientRect().width > 740 && ss > 22) sub.style.fontSize = (ss -= 1) + "px";
+  }
+
+  function wikiCard() {
+    const BRAND = { zh: "MyGo 新手教程 · Wiki · 非官方", en: "MyGo for beginners · Wiki · unofficial" };
+    document.body.classList.add("wiki");
+    document.getElementById("group").textContent = q.get("group") ?? "";
+    document.getElementById("brand").textContent = BRAND[lang];
+    if (lang === "en") { h1.style.fontFamily = sub.style.fontFamily = EN_FONT; h1.style.fontWeight = "800"; }
+    const box = document.querySelector(".copy");
+    const group = document.getElementById("group");
+    const subLine = 36 * 1.45;
+    const lines = (el, lineHeight) => Math.round(el.offsetHeight / lineHeight);
+    // 条目名只在词和词之间换行：中文按词切开（「拦截器」不会被拆成两行），只在两个词紧挨着的地方加换行点，标点和括号不会落单
+    let prev = null;
+    for (const s of new Intl.Segmenter(lang, { granularity: "word" }).segment(q.get("title") ?? "")) {
+      if (prev?.isWordLike && s.isWordLike) h1.append(document.createElement("wbr"));
+      h1.append(s.segment);
+      prev = s;
+    }
+    // 字号从 112px 往下试：72px 以内能排成一行就排一行；排不下就换行，缩到条目名下面还放得下 3 行一句话为止，最小 64px，手机上也看得清
+    const titleRoom = box.clientHeight - (sub.offsetTop - group.offsetTop - h1.offsetHeight) - 3 * subLine;
+    let size;
+    const setSize = (s) => { size = s; h1.style.fontSize = s + "px"; };
+    setSize(112);
+    while (lines(h1, size * 1.12) > 1 && size > 72) setSize(size - 2);
+    if (lines(h1, size * 1.12) > 1) for (setSize(112); h1.offsetHeight > titleRoom && size > 64;) setSize(size - 2);
+    // 一句话：放得下的整句都放，最多 3 行（条目名到了 64px 还占三行，就只剩 2 行）；第一句就放不下才截断加省略号
+    const maxLines = Math.min(3, Math.floor((box.clientHeight - (sub.offsetTop - group.offsetTop)) / subLine));
+    const sentences = (q.get("one") ?? "").split(/(?<=[。！？])|(?<=[.!?])\s+/);
+    let n = sentences.length;
+    const show = () => { sub.textContent = sentences.slice(0, n).join(lang === "en" ? " " : ""); return lines(sub, subLine) <= maxLines; };
+    while (!show() && n > 1) n--;
+    if (lines(sub, subLine) > maxLines) { sub.classList.add("clamp"); sub.style.webkitLineClamp = String(maxLines); }
+  }
+</script>
+</body>
+</html>

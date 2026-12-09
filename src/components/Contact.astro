@@ -1,0 +1,23 @@
+---
+// 首页、常见问题末尾的「提问和讨论」卡片（xxd 分层卡片 LayerCard）：到 GitHub 提问、讨论、分享经验；
+// 作者的 X 只是一个安静的文字链接。下面洗色的一条：发截图或终端里的文字之前，先去掉密钥、令牌、邮箱和路径里的用户名。
+import { langOf, link, fullLang, REPO } from "../data/nav.js";
+import { ui } from "../data/ui.js";
+const lang = langOf(Astro.url.pathname);
+const onFaq = Astro.url.pathname.replace(/\/$/, "").endsWith("/faq");
+const ISSUE = `${REPO}/issues/new`;
+const X = "https://x.com/xiaoxiaodong";
+const T = ui(lang).contact;
+---
+<section class="xxd-layer contact" aria-labelledby="h-contact">
+  <div class="xxd-layer__primary contact__body">
+    <h2 id="h-contact">{T.h}</h2>
+    <p>{T.p}</p>
+    {!onFaq && <p class="contact__faq">{T.faq[0]}<a href={link("/faq/", fullLang(lang))}>{T.faq[1]}</a>{T.faq[2]}</p>}
+    <div class="contact__btns">
+      <a class="xxd-btn" href={ISSUE} rel="noopener"><i data-xxd-icon="MessagesSquare" data-size="16"></i>{T.btn}</a>
+      <a class="xxd-link contact__x" href={X} rel="noopener">{T.x}<i data-xxd-icon="ArrowUpRight" data-size="14"></i></a>
+    </div>
+  </div>
+  <p class="xxd-layer__secondary contact__note"><i data-xxd-icon="EyeOff" data-size="14"></i>{T.privacy}</p>
+</section>

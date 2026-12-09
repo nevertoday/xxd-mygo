@@ -1,0 +1,30 @@
+---
+import Site from "../layouts/Site.astro";
+import Q from "../components/Q.astro";
+import Contact from "../components/Contact.astro";
+import { faqFor } from "../data/faq.i18n.js";
+import { FAQ_CHECKED } from "../data/faq.js";
+import { fmt } from "../l10n/load.js";
+import { ui } from "../data/ui.js";
+import { REPO, langOf } from "../data/nav.js";
+import { inline } from "../lib/md.js";
+const lang = langOf(Astro.url.pathname);
+const groups = faqFor(lang);
+const headings = groups.map((g) => ({ slug: g.id, text: g.title, depth: 2 }));
+const T = ui(lang).faq;
+---
+<Site title={T.h} headings={headings}>
+  <article class="xxd-prose">
+    <h1>{T.h}</h1>
+    <p>{T.p[0]}<a href={`${REPO}/issues`}>GitHub</a>{T.p[1]}<kbd class="xxd-kbd">⌘K</kbd>{T.p[2]}</p>
+    {groups.map((g) => (
+      <>
+        <h2 id={g.id}>{g.title}</h2>
+        {g.items.length === 0 && <p class="wiki__see">{T.pending}</p>}
+        {g.items.map(([q, a], i) => <Q q={q} group={g.id} id={`${g.id}-${i + 1}`}><p set:html={inline(a)} /></Q>)}
+      </>
+    ))}
+    <p class="wiki__see checked-note">{fmt(ui(lang).site.checked, { v: FAQ_CHECKED })}</p>
+    <Contact />
+  </article>
+</Site>

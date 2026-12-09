@@ -1,0 +1,85 @@
+---
+layout: ../../../layouts/Guide.astro
+step: 6
+need: A MyGo project that runs and passes its tests (you have one after the three beginner lessons)
+checked: v1.0.0-beta.10
+tldr: Tell packaging, signing and notarization apart, know why the app opens on your own Mac and gets blocked when sent to another, and know what each of the four routes to another person needs.
+description: What mygo build does and the .app and .dmg it makes on a Mac; the default ad hoc signature, which the docs say runs on the Mac that built the app and is blocked by Gatekeeper on others; what a Developer ID signature and notarization are; four routes (use it on your own Mac, the browser build, the Windows build, Developer ID plus notarization) and which to try first in the commonest case.
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Reply from "../../../components/Reply.astro";
+import Quiz from "../../../components/Quiz.astro";
+import Checkpoint from "../../../components/Checkpoint.astro";
+
+A parent had an <Term k="智能体" /> build a chore rota on her Mac: who washes up this week, who takes the bins out, one click when it's done. Two weeks in, the whole family likes it, so she wants it on the Mac in the study too, where the kids can check it after school. She sends the app over. On the other Mac it downloads, someone double-clicks it, and the system refuses to open it.
+
+The app isn't broken, and she didn't do anything wrong. Between "I made an app" and "someone else's computer agrees to open it" sit two things she's never heard of.
+
+<mark>Packaging, signing and notarization are three separate things: packaging turns the project into an app you can double-click, signing says who made it, and notarization means Apple has checked it. So far you've only done the first, which is why the app works on your own Mac and fails the system's check when you send it to another.</mark>
+
+## Packaging: turning the project into something you can double-click
+
+The project folder holds source code. A computer can't run that directly. It has to be compiled first, which means translated into a program the computer can execute. <Term k="打包" /> goes a few steps further: after compiling, it wraps the program, its icon, its name and its version number into the shape the system expects. In a native UI project that's one command, `go tool mygo build`, which the agent runs in the <Term k="终端" /> (the window where commands are typed). Your part is saying clearly what you want:
+
+<Copy id="g6-build" code="Package this project into an app for this Mac. Run the tests first and only package if they pass. When you're done, tell me which folder the results are in, what each file is called and how big it is." />
+
+The official docs say that on a Mac you get two things, in a per-platform subfolder of the project's `build/` folder: an `.app`, which is the app itself, and a `.dmg`, a disk image holding the app whose window invites people to drag it into Applications. See [Building and distributing](https://mygo.run/docs/distribution).
+
+In our test on an Apple-silicon Mac, packaging the template app took about 14 seconds, the `.app` was 9.9 MB and the `.dmg` was 3.2 MB.
+
+## Signing: who made this
+
+<Term k="签名" /> is a stamp on the app. The system uses it to judge who made the app and whether anyone has tampered with it. As the last step of packaging, MyGo signs the app for you. The question is which kind of signature it uses.
+
+Unless you've set something else, it's an ad hoc signature. That only says "this app is intact". It doesn't say who made it. MyGo's docs say apps signed this way run on the Mac that built them, and <Term k="门禁" /> blocks them on others. By Apple's own description, Gatekeeper checks software that arrives from outside: things you download, things people send you.
+
+Our test shows the same picture. We had the system's own tools look at the packaged app: the signature line said `adhoc`, the team line said `not set`, and the system's assessment was `rejected`, even on the Mac that built it. Yet the app opens there, because it was made there and never came in from outside. Opening it on a second Mac is something we did not try. For that we rely on the official docs.
+
+The other kind of signature is a Developer ID. It's an identity Apple issues to developers, and you get one by joining the Apple Developer Program. An app signed with it tells other Macs who made it.
+
+## Notarization: Apple has had a look
+
+A Developer ID signature alone still isn't enough. <Term k="公证" /> means submitting the signed app to Apple to be checked. When it passes you get a ticket, which is attached to the app. The docs put it this way: to ship an app, sign it with a Developer ID and have Apple notarize it. Once both are configured, `go tool mygo build` does the signing, the submitting and the attaching itself, and then does the same for the `.dmg`.
+
+We have not tested this part: we don't have an Apple developer certificate. For the actual settings, go by the official [Building and distributing](https://mygo.run/docs/distribution) page.
+
+<Quiz q="The parent sends the rota's .app to the Mac in the study and it won't open. What's the most likely reason?" options={["The app was damaged on the way", "It only has an ad hoc signature, with no Developer ID signature or notarization, so Gatekeeper on that Mac stops it", "The Mac in the study doesn't have Go installed"]} answer={2} why="The app itself is fine. It only has the default <strong>ad hoc signature</strong>, and the docs say Gatekeeper blocks such apps on other Macs. The computer that runs the app doesn't need Go either. Go is only used for packaging." />
+
+## Four routes into someone else's hands
+
+With those three things clear, look at the parent again. She has four routes:
+
+1. <strong>Use it on your own Mac.</strong> If it's only for you, there's nothing to prepare. That's where the three beginner lessons end. The Mac in the study can become "your own" too: take the project folder there, install Go on that Mac, and run `go tool mygo build` in the terminal yourself, once. No agent is needed. This follows from the sentence in the docs, and we haven't tried it on a second Mac. Also, records you've already entered aren't in the project folder and won't travel with it.
+2. <strong>Build the browser version and send an address.</strong> A native UI app can be built into a folder that is a static website. The other person opens it in a browser and installs nothing. What you need is somewhere to host a web page, and a few desktop things don't exist in a browser.
+3. <strong>Build the Windows version.</strong> If the other computer runs Windows, your Mac can produce an `.exe`. Windows has its own signing and its own warnings.
+4. <strong>Developer ID signature plus notarization.</strong> This is the proper way to give a Mac app to other people. What you need is an Apple Developer Program membership, which is paid. For the cost and conditions, see [Apple's site](https://developer.apple.com/programs/).
+
+The commonest case is a friend who also uses a Mac, and you'd rather not join the developer program. Then try route 2 first: build the browser version and send the address. If people will use it for a long time, look at route 4.
+
+Each route has its own how-to: [Sending it to another Mac: why it gets blocked](/en/howto/share-mac/), [Build a version that runs in a browser](/en/howto/web-build/) and [Build the Windows version on a Mac](/en/howto/windows-build/). To give the app its own name and icon before packaging, see [Change the name, icon and version](/en/howto/name-icon/).
+
+<Callout type="tip" title="About making it open anyway">
+macOS leaves the person using the Mac a way to allow an app themselves, and [Apple's support page](https://support.apple.com/en-us/102445) describes it. That decision belongs to the person who received the app, and this site doesn't walk through it.
+</Callout>
+
+## Stuck?
+
+<Q q="The agent says packaging worked, but I can't find the app.">
+<p>Look for <code>build</code> inside the project folder. It has one subfolder per platform. In our test the default build landed in <code>build/darwin-arm64/</code>. You can also just ask the agent: "Give me the full path of the results and show them in Finder."</p>
+</Q>
+<Q q="The .app or the .dmg: which one do I use?">
+<p>For yourself, double-click the <code>.app</code>, or drag it into Applications if you want it there. The <code>.dmg</code> is wrapping for installing on other computers: the docs say its window invites people to drag the app to Applications. Wrapping doesn't change the signature. An app with only an ad hoc signature is treated the same when it travels inside a <code>.dmg</code>.</p>
+</Q>
+<Q q="The app is called Days Until, but the .dmg has a lower-case name with a hyphen.">
+<p>That's expected. The docs say some file names have to be plain lower-case ASCII, so MyGo makes one from the app's name. In our test, building only for this Mac, the disk image for Days Until was called <code>days-until-0.1.0-arm64.dmg</code>. A Chinese name is turned into its pinyin reading the same way. To pick that name yourself, see <a href="/en/howto/name-icon/">Change the name, icon and version</a>.</p>
+</Q>
+<Q q="While packaging, the terminal showed a line with Signing. What signature is that?">
+<p>In our test, packaging printed a line that starts with <code>Signing</code> followed by the app's name. Unless you've configured something else, that step applies the ad hoc signature, so seeing it doesn't mean the app is ready to send to other people.</p>
+</Q>
+
+<Checkpoint id="guide-6" items={["I can say in my own words what packaging, signing and notarization each are", "I know the default build only has an ad hoc signature and that Gatekeeper blocks it when sent to another Mac", "I know the four routes for getting an app to someone else, and which one to try first in my case"]} />
+
+The last step covers something you can't avoid during a beta: MyGo has shipped a new version, and you have to decide whether your project follows. See [step 7](/en/guide/7-keep-up/).

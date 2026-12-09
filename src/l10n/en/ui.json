@@ -1,0 +1,281 @@
+{
+  "site": {
+    "brand": "MyGo for beginners (unofficial)",
+    "desc": "An unofficial beginner's guide to MyGo: build a desktop app without knowing Go. You bring the idea and have an AI agent such as Claude Code or Codex write it with MyGo, from installing Go and wording the first request to packaging an app that opens with a double-click, in plain words.",
+    "skip": "Skip to content",
+    "menu": "Open menu",
+    "search": "Search the guide",
+    "searchPh": "Search lessons, steps, how-tos, terms, questions…",
+    "searchEmpty": "Nothing found. Try another word",
+    "look": "Appearance",
+    "lang": "Language",
+    "repo": "This guide on GitHub",
+    "repoMore": "More: the official MyGo docs and repository",
+    "repoDefault": "Default",
+    "repos": [
+      [
+        "This guide",
+        "Source for this guide; file issues here"
+      ],
+      [
+        "MyGo docs",
+        "The source of truth for commands and APIs"
+      ],
+      [
+        "MyGo repository",
+        "Source code and releases"
+      ]
+    ],
+    "navLabel": "Site navigation",
+    "start": "Start",
+    "home": "Home",
+    "lessons": "Beginner track: three lessons",
+    "main": "Full guide",
+    "pending": "In progress",
+    "ref": "Reference",
+    "howto": "How-to guides",
+    "wiki": "Wiki",
+    "faq": "FAQ",
+    "toc": "On this page",
+    "tocLabel": "On this page",
+    "hintMain": "Full guide",
+    "hintLesson": "Beginner track",
+    "hintFaq": "FAQ",
+    "section": "Section",
+    "docsLink": "official MyGo docs",
+    "sourceLink": "egoist/mygo",
+    "foot": "An unofficial beginner's guide to MyGo. It is not affiliated with MyGo's author and does not speak for the project. MyGo is open-source software under the MIT License, developed at {source}. For commands and APIs, the {docs} are the source of truth. MyGo is in beta, and this guide was checked on {version}. Source and feedback for this guide are on {github}.",
+    "appearance": {
+      "group": "Appearance",
+      "theme": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
+      "corners": "Rounded corners",
+      "cornersDesc": "Off keeps every corner square",
+      "accent": "Accent",
+      "accentDesc": "Used for buttons, selection and focus"
+    },
+    "checked": "Checked on MyGo {v}",
+    "checkedTip": "MyGo is in beta and commands may have changed since. When something differs, the official docs win"
+  },
+  "home": {
+    "h1": "You don't need to know Go to build an app",
+    "lead": [
+      "There's a small tool you've wanted for a while: a countdown to a date, a habit tracker, a bill splitter. You don't write code, but you can talk to an AI. ",
+      "Describe your idea to an AI agent and have it build a desktop app with MyGo that opens with a double-click",
+      ", while you look, try it and decide what stays. MyGo is an open-source framework for building desktop apps in the Go language, and an agent is an AI that does the work itself, such as Claude Code or Codex. From installing Go, to the first request, to packaging, this site takes it one step at a time."
+    ],
+    "cta": "New? Start with lesson 1",
+    "ctaHowto": "Already building? The how-tos",
+    "ctaNote": "All three lessons build one practice app, Days Until: name a thing, pick a date, see how many days are left. In lesson 1 an agent opens your first window, in lesson 2 it becomes your countdown app, and in lesson 3 you package it. The agent writes all the Go code. You write none. This is an unofficial guide, not affiliated with MyGo's author. For commands and APIs, the official docs are the source of truth.",
+    "shotAlt": "The window of the practice app Days Until: a text field, a date and an Add button on top, and below them a list of things sorted by date, each showing how many days are left",
+    "shotCap": "After the three lessons, this is the app you'll have. The app's own test drew this picture, and step 4 of the full guide shows how to have the agent hand you one.",
+    "painH": "Sound familiar?",
+    "PAIN": [
+      "You want a small tool just for yourself. You looked around, and everything is either too heavy or not quite it.",
+      "You asked an AI for some code and got a screenful of it, with no idea what file to save it in or how to make it run.",
+      "You heard that building a desktop app means learning a language and installing a pile of things, and gave up before starting.",
+      "The AI says it's done. It won't open, or it opens and something is off, and you can't say what.",
+      "You finally built one and sent it to a friend, whose computer won't open it. You don't know why, or what other ways there are.",
+      "You followed a tutorial you found online, typed the commands, and ended up with a version that doesn't match the tutorial."
+    ],
+    "lessonsH": "Three lessons are all you need to start",
+    "lessonsP": "Read them in order. Before lesson 1 you need Go and an agent installed, which takes its own time. After that each lesson is twenty or thirty minutes. After these three you can hand an idea to an agent and watch it become an app that opens. Everything else on the site is there to look up when you need it.",
+    "lessonsLabel": "Beginner track: 3 lessons",
+    "lessonDone": "Done",
+    "lessonsAllDone": "All three lessons done. You can hand an idea to an agent and watch it become an app that opens. From here, look things up as you need them.",
+    "tracksH": "After the three lessons",
+    "tracksP": "With Days Until finished, you're probably already thinking about your own tool. The full guide runs in 8 steps, roughly along three tracks. Start with whichever one you need right now.",
+    "TRACKS": [
+      [
+        "Know your tools",
+        "What MyGo is and what it suits, the three things your computer needs, and whether a window shows a web page or native UI. With those clear, you'll follow most of what the agent says."
+      ],
+      [
+        "Say it clearly, then make it check itself",
+        "How to turn an idea into a request an agent can deliver. Afterwards it runs the tests and vet (a check that comes with MyGo) and hands you a picture of the interface, so you know it's right without reading code."
+      ],
+      [
+        "Make it a real app, then hand it over",
+        "Whether you want menus, a tray icon, dialogs or notifications. What packaging, signing and notarization are. And how to keep up with versions while MyGo is in beta."
+      ]
+    ],
+    "tracksLabel": "Matching steps in the full guide",
+    "stepLink": "Step {n}: {title}",
+    "pending": "In progress",
+    "fitH": "Is it for you?",
+    "yesH": "Yes, if",
+    "noH": "Not yet, if",
+    "YES": [
+      "You want a small desktop tool for yourself or a few people around you",
+      "You already use, or are willing to install, an AI agent that edits files and runs commands, such as Claude Code or Codex, on your own subscription",
+      "You don't plan to learn Go, but you're willing to read what command the agent wants to run before you approve it",
+      "You're on a Mac. Every step here was tested on a Mac, and nothing was verified on Windows or Linux"
+    ],
+    "NO": [
+      "You know Go and want to look up an API. Go straight to the official docs, which are written for you",
+      "You're building a product for many strangers to download. This site only explains what signing, notarization and auto-updates are. To do them, follow the official docs",
+      "You only want to chat with AI in a web page and don't want it running commands on your computer. This route won't work"
+    ],
+    "officialH": "Where the official material is",
+    "officialP": [
+      "This site only walks beginners down a first path. For every API and every command, the official sources win: ",
+      "official docs (Chinese)",
+      "official docs (English)",
+      "the MyGo repository"
+    ]
+  },
+  "lesson": {
+    "eyebrow": "Beginner track · lesson {n} of {total}",
+    "prog": "Progress: lesson {n} of {total}",
+    "nav": "Previous and next lesson",
+    "prev": "Previous",
+    "next": "Next",
+    "title": "Lesson {n}: {title}",
+    "tldr": "In one line"
+  },
+  "guide": {
+    "head": "Step {n}: {title}",
+    "eyebrow": "Full guide · step {n} of {last}",
+    "prog": "Progress: step {n} of {last}",
+    "need": "You need: ",
+    "nav": "Previous and next step",
+    "prev": "Previous",
+    "next": "Next",
+    "pending": "Next (in progress)",
+    "tldr": "In one line"
+  },
+  "howto": {
+    "tldr": "In one line",
+    "for": "For: ",
+    "step": "Full guide step {n}: ",
+    "related": "Related articles",
+    "more": "More in “{group}”"
+  },
+  "howtoIndex": {
+    "h": "How-to guides",
+    "p": "One task per article: find the one that matches your situation and follow it."
+  },
+  "faq": {
+    "h": "FAQ",
+    "p": [
+      "The questions that come up most when people first have an agent build an app with MyGo. Didn't find yours? Open one on ",
+      ", or press ",
+      " to search the whole site."
+    ],
+    "pending": "This group is being put together."
+  },
+  "notFound": {
+    "h": "Page not found",
+    "p": [
+      "The link may be wrong, or the page has moved. Press ",
+      " to search, or start again from here:"
+    ],
+    "home": "Home",
+    "step0": "Beginner track: lesson 1",
+    "howto": "How-to",
+    "faq": "FAQ"
+  },
+  "wikiIndex": {
+    "h": "Wiki",
+    "p1": "Every term in the guide, explained in plain words. Each one starts with a single sentence; read on only if you want more.",
+    "p2": "Don't want the full article? Hover over any word with a dotted underline in the guide for a one-line explanation; click it to come here."
+  },
+  "wikiEntry": {
+    "like": "An analogy",
+    "here": "In MyGo",
+    "list": "List",
+    "head": [
+      "Name",
+      "In plain words"
+    ],
+    "myths": "Common misconceptions",
+    "try": "Try it: ",
+    "step": "Full guide step {n}: ",
+    "see": "Related: ",
+    "sep": ", ",
+    "pending": "This entry is in progress."
+  },
+  "callout": {
+    "ok": "You should see",
+    "warn": "Heads up",
+    "no": "Don't do this",
+    "tip": "Tip"
+  },
+  "checkpoint": {
+    "title": "Before moving on, check",
+    "done": "All ticked. This page is done."
+  },
+  "quiz": {
+    "title": "Quick guess",
+    "right": "Right. ",
+    "wrong": "Not quite. Try another."
+  },
+  "copy": {
+    "title": "Copy this",
+    "copy": "Copy",
+    "titleSlots": "Change the dashed parts to your own words, then copy",
+    "slot": "Editable: put your own words here"
+  },
+  "progress": {
+    "done": "Done",
+    "resume": "Pick up where you left off: {title}",
+    "next": "Up next: {title}",
+    "reset": "Clear my progress",
+    "resetSure": "Click again to clear it",
+    "resetDone": "Progress cleared."
+  },
+  "askAgent": {
+    "summary": "Stuck? Have your agent look into it",
+    "lead": "Open your agent in the project folder and paste this to it. It will work out how far you got, then tell you what to do next.",
+    "title": "Paste to your agent",
+    "checks": "When this page is done, each of these should be true:",
+    "prompt": "I'm following a MyGo tutorial and I'm stuck. I don't write Go, so please explain in plain words. The page is \"{title}\": {url} (if you can't open it, go by what follows)\nWhat this page is meant to get done: {tldr}\nDon't change any files yet, and don't run anything that changes things. Look at my project as it is now, then tell me which step I've reached, what differs from the tutorial, and what I should do next. If you can't tell, ask me."
+  },
+  "cmd": {
+    "done": "Command copied",
+    "label": "Copy command: {c}"
+  },
+  "reply": {
+    "title": "Illustration: roughly what the agent says"
+  },
+  "tabs": {
+    "label": "Choose"
+  },
+  "shot": {
+    "stamp": "Picture made {date}; the interface may have changed since."
+  },
+  "annot": {
+    "stamp": "Picture made {date}; the interface may have changed since."
+  },
+  "feedback": {
+    "lead": "Something on this page unclear, or didn't work as written?",
+    "gh": "Bring it up on GitHub",
+    "faq": [
+      ". Or check the ",
+      "FAQ",
+      " first."
+    ]
+  },
+  "contact": {
+    "h": "Questions and discussion",
+    "p": "Stuck on a step, found something unclear, or built a small tool with your agent that's worth sharing? Bring it to GitHub. The questions that come up most get worked into the guide. Writing in your own language is fine. For problems with MyGo itself (bugs, feature requests), use MyGo's own repository.",
+    "faq": [
+      "Before asking, check the ",
+      "FAQ",
+      ": many answers are already there."
+    ],
+    "btn": "Ask or discuss on GitHub",
+    "x": "The author is on X",
+    "privacy": "Before sending screenshots or terminal text, remove keys, tokens, account emails, the user name in paths and anything you don't want public."
+  },
+  "partial": {
+    "more": "More (in English)",
+    "main": "Full guide: 8 steps",
+    "hintMain": "Full guide (English)",
+    "hintFaq": "FAQ (English)",
+    "ctaHowto": "Already building? The how-tos (English)",
+    "devNote": "The full guide is in English (and Chinese) for now. The three beginner lessons are in your language."
+  }
+}

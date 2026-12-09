@@ -1,0 +1,29 @@
+---
+import Site from "../layouts/Site.astro";
+import { WIKI_GROUPS } from "../data/wiki.js";
+import { wikiFor, wikiGroupName } from "../data/wiki.i18n.js";
+import { wikiHref, langOf } from "../data/nav.js";
+import { ui } from "../data/ui.js";
+const lang = langOf(Astro.url.pathname);
+const items = wikiFor(lang).items;
+const gName = (g) => wikiGroupName(g, lang);
+const headings = WIKI_GROUPS.map((g, i) => ({ slug: `g${i}`, text: gName(g), depth: 2 }));
+const T = ui(lang).wikiIndex;
+---
+<Site title={T.h} headings={headings}>
+  <article class="xxd-prose">
+    <h1>{T.h}</h1>
+    <p>{T.p1}</p>
+    <p>{T.p2}</p>
+    {WIKI_GROUPS.map((g, i) => (
+      <>
+        <h2 id={`g${i}`}>{gName(g)}</h2>
+        <ul class="xxd-list" data-interactive>
+          {items.filter((w) => w.group === g).map((w) => (
+            <li class="xxd-list__item"><a class="xxd-list__main list-link" href={wikiHref(w.slug, lang)}><span class="xxd-list__title">{w.title}</span><span class="xxd-list__meta">{w.todo ? ui(lang).site.pending : w.one.replace(/\*\*|==|\+\+/g, "")}</span></a></li>
+          ))}
+        </ul>
+      </>
+    ))}
+  </article>
+</Site>

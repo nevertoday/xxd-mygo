@@ -1,0 +1,71 @@
+---
+layout: ../../../layouts/HowTo.astro
+slug: build-error
+step: 4
+time: 10 minutes
+for: The terminal fills with lines that say undefined or FAIL, and you wonder whether you broke something
+checked: v1.0.0-beta.10
+tldr: When the build fails, hand the whole error to the agent, have it explain the cause before it changes anything, then confirm the fix with the tests and vet.
+description: A build error doesn't mean your computer is broken. What two real errors look like (one from go test, one from mygo dev), the three parts worth recognising, which lines to hand to the agent and what to say, how an ok from go test and silence from vet confirm the fix, and when to stop and start again.
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Reply from "../../../components/Reply.astro";
+
+A few friends often eat together, and every time someone has to work out who owes whom. You had an <Term k="智能体" /> build a small bill-splitting app: 240 in total, 4 people, 60 each. It works well, so you add one more request: "add a line that shows who overpaid". A moment later the <Term k="终端" /> shows a block of text with `undefined` in the middle and `FAIL` on the last line.
+
+Your first thought is probably: did I just break my computer?
+
+<mark>You didn't. A build error only says "these new lines can't be turned into an app yet". Your computer is fine and so is the project, and all you do is hand the error to the agent as it is.</mark>
+
+## What an error looks like
+
+Compiling is the step where Go turns code into a program that can run. If one spot in the code breaks the rules, that step stops and tells you where. The agent ran into this twice while writing the practice app, Days Until, from MyGo's docs. Here is one of the two, reproduced on an Apple-silicon Mac:
+
+<Reply title="Terminal output (from our test, verbatim)" code={"# dao-shu-ri [dao-shu-ri.test]\n./main.go:122:92: ui.TextInput(a.name).Placeholder(\"比如：交报告\").Label(\"事情\").Style(s.Grow(1)).OnSubmit undefined (type ui.Element has no field or method OnSubmit)\nFAIL\tdao-shu-ri [build failed]\nFAIL"} />
+
+Three parts are worth recognising. `./main.go:122:92` is the file, the line and the column. The long sentence after it says what's wrong, and this time the agent had put one piece of code in the wrong position. `[build failed]` says it stopped at the compile step, before any test ran.
+
+The other error read `cannot use … as func() value`: the same spot, wrong in a different way. Both were caught by `go test` and vet before any window opened.
+
+## An error while the window is open
+
+If you have the app open with `go tool mygo dev` (the development mode that rebuilds whenever a file is saved, also called <Term k="热重载" />), the error shows up in the terminal that runs it. In our test we broke one spot on purpose and saved:
+
+<Reply title="Terminal output (from our test, verbatim)" code={"✗ Rebuilding 倒数日 Dev (main.go changed)  465ms\n  # dao-shu-ri\n  ./main.go:40:70: a.count.Oops undefined (type *ui.Signal[int] has no field or method Oops)\nThe previous build keeps running: save a fix to try again."} />
+
+The last line means what it says: the last build that compiled is still running, and saving a fix tries again. In our test the old window did stay open. The official [CLI reference](https://mygo.run/docs/cli) says the same: a build that fails to compile keeps the running one.
+
+## What to say to the agent
+
+Most of the time the agent ran the command itself, has already seen the error and carries on fixing it. You need to speak up in two cases: you ran the command yourself, or it tried once and the error is still there. Copy everything from the line that starts with `#` to the last line, and put it after this:
+
+<Copy id="build-error-ask" code={"The build failed, and the error is pasted below as printed. Don't change anything yet: tell me in a sentence or two which line it is, why it's wrong and how you plan to fix it, and wait for my OK. After the fix, run the tests and vet once each and show me the end of both outputs.\n\n[[paste the whole error here]]"} />
+
+## How to confirm the fix is real
+
+Don't go by the word "fixed". Look at two things. The last line of `go test` starts with `ok`, and `go tool mygo vet .` prints nothing (in our test it had no output when it passed).
+
+Then check that what you asked for is still there. Does the "who overpaid" line show up? Is 240 divided by 4 still 60? If the agent made the error go away by quietly dropping the line you wanted, this is where you'd notice.
+
+## When to stop and start over
+
+If the same error is still there after three rounds, or every fix brings a new one, stop letting it pile more on top. Have it put the file back the way it was when the tests last passed, run the tests again and show you the result. If it can't say what it changed, ask it to build a fresh copy in a new subfolder and leave the old one untouched. Either way, ask in smaller pieces this time: first only show the words "who overpaid", and once that passes, talk about how to work it out.
+
+Both Days Until errors came from the same thing: the agent misremembered how one piece of MyGo is written. So before the second attempt, it's worth having it read the skill notes that come with the project. See [Have your agent read MyGo's bundled skills](/en/howto/agent-skills/).
+
+## Stuck?
+
+<Q q="It's a screen of text and I can't read a word of it.">
+<p>You don't have to. If you can spot a file name with a line number (<code>./main.go:122:92</code>) and the <code>FAIL</code> at the end, you know it's a build error and you can hand over the whole block. If you want to know what it says, ask the agent to explain it in one plain sentence.</p>
+</Q>
+<Q q="There's no main.go in the error. It says command not found: go.">
+<p>That isn't a build error. The terminal can't find Go, so compiling never started. Go through <a href="/en/howto/install-go/">Install Go and confirm it works</a>.</p>
+</Q>
+<Q q="It says it's fixed, but the last line of the tests is still FAIL.">
+<p>Then it isn't fixed. If <code>FAIL</code> comes with <code>[build failed]</code>, it's still stuck at compiling. Without it, the code compiled and one of the tests didn't pass: read the <code>want</code> line the way <a href="/en/guide/4-check/">step 4 of the full guide</a> shows to see which one.</p>
+</Q>
+
+An error is Go guarding the door for you: code that's written wrong can't become an app, so it never reaches you. How to have the agent check itself after every change is in [step 4 of the full guide](/en/guide/4-check/).

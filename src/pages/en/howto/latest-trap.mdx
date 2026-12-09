@@ -1,0 +1,67 @@
+---
+layout: ../../../layouts/HowTo.astro
+slug: latest-trap
+step: 1
+time: 5-minute read
+for: You created a project from a command found elsewhere and nothing matches afterwards
+checked: v1.0.0-beta.10
+tldr: Understand why MyGo commands spell out a version, tell whether your project ended up on an old one, and know what to say to the agent.
+description: "Go's @latest doesn't select prereleases and MyGo 1.0 is still in beta, so @latest gets an old 0.x; every command in the official docs names a version; how to see which version a project uses (ask the agent, look in go.mod, run mygo version); what to do if you got the old one; a request to give the agent."
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Reply from "../../../components/Reply.astro";
+
+The command that created your project came from somewhere else and ended in `@latest`. It finished cleanly, without a word of error, and the files it made look just like the ones in the tutorial. Then things got strange: the code the agent writes from the official docs won't compile, and each error is harder to read than the last. You didn't slip anywhere. From the very first command, you never had the same MyGo.
+
+<mark>`@latest` sounds like "the newest", but Go reads it as "the newest stable release". MyGo 1.0 is still in beta, which isn't a stable release, so `@latest` hands you the old version from before 1.0. The command has to name the version.</mark>
+
+## Why this happens
+
+When Go fetches a <Term k="模块" /> (Go's unit for a project, or for a piece of code someone else wrote), what follows the `@` says which version. With `@latest`, as long as the module has ever had a stable release, Go picks the newest of those, and prereleases with words like beta in their names aren't among its choices.
+
+MyGo 1.0 is in <Term k="beta" /> right now. In our test on December 9, 2026, asking Go which version MyGo's `@latest` is returned `v0.11.1`, while the official docs that day used `v1.0.0-beta.10`. A major rewrite sits between those two. On an Apple-silicon Mac we created a project with `@latest` to compare: the command still printed Created and still listed the next steps, and the file names matched, but the way the template's `main.go` is written is a different system from 1.0's. So code written from the 1.0 docs doesn't fit that project. The only clue in the whole run was one line flashing by in the middle of the output: `go: added github.com/egoist/mygo v0.11.1`.
+
+The official docs handle this by writing the version into every command, for example:
+
+```sh
+go run github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.10 init -template native my-app
+```
+
+Every command on this site is written the same way, and the "Checked on" badge under each page title shows that version. MyGo ships often, so by the time you read this the official version may be higher. Go by the one on the official [Getting started](https://mygo.run/docs/getting-started) page.
+
+## How to see which version your project uses
+
+Asking the agent is the least work. If you'd like to look yourself, there are two places.
+
+One is `go.mod` in the project folder. It's the project's list of everything it uses and at which version, and any text editor opens it. One line in it starts with `require github.com/egoist/mygo`, and what follows is the version. In our test, in a project created with the command above, that line reads:
+
+<Reply title="From our test: one line of go.mod" code="require github.com/egoist/mygo v1.0.0-beta.10" />
+
+The other is running `go tool mygo version` in the project folder, which reports the version of the command line tool this project uses. In our test it printed `mygo 1.0.0-beta.10`.
+
+If the version in `go.mod` starts with `v0.`, or this command prints something starting with `mygo 0.` (it leaves out the v, and in our old-version project it printed `mygo 0.11.1`), you're on the old version.
+
+## What to tell the agent
+
+Whether you created the project or it did, you can have it check, and set the rule while you're at it:
+
+<Copy id="latest-check" code="Check which version of MyGo this project uses: look at the github.com/egoist/mygo line in go.mod, then run go tool mygo version, and give me the exact text from both. Only look for now, and don't change anything. Also keep one rule in mind: from now on, any command that carries a MyGo version names v1.0.0-beta.10, never @latest, because that fetches the old version from before 1.0." />
+
+What to do about an old version depends on whether the project holds anything you'd miss. For a project that was just created and hasn't been changed, the cleanest fix is to have the agent create a new project in another new subfolder, with the version spelled out, and simply leave the old folder alone. For a project with real work in it, take the route in [Upgrade MyGo](/en/howto/upgrade/).
+
+## Stuck?
+
+<Q q="My go.mod has no github.com/egoist/mygo line.">
+<p>First make sure you're looking at the <code>go.mod</code> inside the project folder and not the one a level up. If the line really isn't there, the folder probably isn't a project created by MyGo's <code>init</code>. Give the agent the exact command you used back then and have it work out where the folder came from.</p>
+</Q>
+<Q q="The agent used @latest by itself.">
+<p>It wrote what's customary, and for most other tools that's fine. Have it stop, give it the last sentence of the request above, and ask it to check which version it just installed. If your first request names the version from now on, it won't choose for itself.</p>
+</Q>
+<Q q="The version in the official docs is newer than the one on this page.">
+<p>That's the normal state of things, since MyGo ships almost daily during the beta. For a new project, use the version the official docs currently show. Just know that the output and file names described on this site may then differ from what you see. Whether to follow along, and how, is in <a href="/en/guide/7-keep-up/">step 7</a>.</p>
+</Q>
+
+One thing is enough to remember: in a MyGo command, what follows the `@` is a specific version number. Next time you see a command anywhere that ends in `@latest`, you'll know what to put in its place.

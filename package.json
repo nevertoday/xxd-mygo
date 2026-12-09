@@ -1,0 +1,27 @@
+{
+  "name": "xxd-mygo-site",
+  "private": true,
+  "license": "MIT",
+  "description": "MyGo 新手教程（非官方）：不会 Go，也能做出桌面应用。让 Claude Code、Codex 这类 AI 智能体用 MyGo 来写，从装好 Go、说出第一句话到打包出一个能双击打开的应用，说人话。界面用 xxd-ui-kit。",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --port 4481",
+    "build": "astro build && node scripts/l10n-dist.mjs && node scripts/search-sections.mjs && node scripts/base-links.mjs",
+    "preview": "astro preview --port 4481",
+    "og": "python3 tools/build_og.py",
+    "sync-docs": "node scripts/sync-docs.mjs",
+    "sync-xxd": "node scripts/sync-xxd.mjs",
+    "release": "npm run build && npm run check && ! grep -rlE '待写|TBD:' src/pages src/views src/l10n src/data && wrangler deploy",
+    "check": "node scripts/l10n.mjs check && node scripts/check-site.mjs && node scripts/check-commands.mjs && node scripts/check-doc-links.mjs --offline && node scripts/check-examples.mjs && node scripts/check-slots.mjs",
+    "bump": "node scripts/bump-version.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "7.0.3",
+    "astro": "7.2.8",
+    "micromark": "4.0.3",
+    "micromark-extension-gfm": "3.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.127.1"
+  }
+}

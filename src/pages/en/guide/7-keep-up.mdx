@@ -1,0 +1,86 @@
+---
+layout: ../../../layouts/Guide.astro
+step: 7
+need: A MyGo project of your own
+checked: v1.0.0-beta.10
+tldr: See which MyGo version your project is pinned to, judge when an upgrade is worth it, confirm with the tests and vet that nothing broke afterwards, and know how to switch back if you're not happy.
+description: The version a project uses is written in go.mod and doesn't change when MyGo ships a release; go tool mygo version shows the current one; what this site's "Checked on" badge means; when an upgrade is and isn't worth it; the five upgrade steps (go get -tool, install-skills, migrate-ui, vet, tests) and switching back; what happened when we upgraded from an earlier beta.
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Reply from "../../../components/Reply.astro";
+import Quiz from "../../../components/Quiz.astro";
+import Checkpoint from "../../../components/Checkpoint.astro";
+
+Last month a writer had an <Term k="智能体" /> build her a word-count tool: how many words today, how far from the goal, visible at a glance. She opens it every morning and it suits her well. Today she happens to see that MyGo has shipped a new version, looks closer, and finds several releases have come out since she built the tool. That makes her uneasy. Does she have to follow every one? If she doesn't, will the tool stop opening one day?
+
+It won't. MyGo is still in <Term k="beta" />, the test phase before a final release, and it does ship often: in the three days from 7 to 9 December it went from beta.1 to beta.10. But however often it ships, none of that reaches the finished tool on her computer.
+
+<mark>Which MyGo version your project uses is written in the project's own files, and it doesn't change however many releases MyGo ships. So upgrading is your call: a small tool that works doesn't have to follow every release.</mark>
+
+## Where the version is recorded
+
+Every MyGo project is a <Term k="Go" /> <Term k="模块" />: a folder plus a list called `go.mod`, which records the exact version of everything the project uses. MyGo is on that list too, on a line like this:
+
+```
+require github.com/egoist/mygo v1.0.0-beta.10
+```
+
+The official docs say the command-line tool inside a project, `go tool mygo`, runs at the version `go.mod` pins. So packaging, testing and the development window all use that version, wherever the releases have got to. A packaged app is even more fixed: it's a finished program, and it carries the MyGo of the moment it was packaged.
+
+To find out which version your project is on, you don't have to open any files. Ask the agent. It will most likely run `go tool mygo version`. In our test on an Apple-silicon Mac, in a project pinned to this version, that printed `mygo 1.0.0-beta.10`.
+
+Two things you've already seen on this site make sense now. First, why every command here spells out a version: Go's idea of "latest" skips test releases, so `@latest` installs a much older version with a different API. The details are in [Why @latest installs an old version](/en/howto/latest-trap/). Second, the small "Checked on MyGo" badge under every title: it says which version that page's steps were done on. If your project is newer than the badge, the commands on the page may not match what you see, and the official docs are the reference.
+
+## When an upgrade is worth it
+
+There are really only three cases, and each is something you run into, not something a version number tells you:
+
+- You hit a problem, and the release notes of a newer version say it's fixed. The release notes are on the [releases page](https://github.com/egoist/mygo/releases) of the MyGo repository.
+- You want to add something to your tool that the official docs describe, but the version you're pinned to doesn't have it yet.
+- Code the agent wrote from the docs doesn't compile in your project, with an error along the lines of "no such method". The docs it followed may be newer than your project.
+
+The other way round, "a new version is out" is not a reason. During the beta the API still changes, and an upgrade can stop working code from compiling. For a small tool you use every day, that has no problems and that you don't plan to extend, leaving it alone is the steadiest choice. Upgrade when 1.0 is final, or on the day you actually want to change the tool.
+
+<Quiz q="Her word-count tool works fine, and today MyGo shipped another version. What should she do?" options={["Upgrade right away, or the app will stop opening", "Nothing. Upgrade when she hits a problem or wants a new feature", "Delete the app and rebuild it on the new version"]} answer={2} why="The version a project uses is pinned in its own <code>go.mod</code>, and a packaged app carries the MyGo of the moment it was packaged. <strong>A new release doesn't change either.</strong> You upgrade to get a fix or a feature you need, not to keep up with a number." />
+
+## When you do upgrade: five steps, with the tests run before and after
+
+When the day comes, the agent can do all of it and you only read the results. Say what "nothing broke" means up front:
+
+<Copy id="g7-upgrade" code="I'd like to upgrade this project's MyGo to v1.0.0-beta.10. Before you change anything, tell me which version it's on now, run the tests and note the result. Then upgrade the way MyGo's official docs describe, refresh the skills bundled in the project, and run vet and the tests. At the end tell me: the test result before and after, and which files changed. If the tests fail after the upgrade, don't edit my code yet. Show me the error first." />
+
+What it will do is these five steps, each one a command from the official docs:
+
+1. `go get -tool github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.10`: changes the version pinned in `go.mod` to the new one.
+2. `go tool mygo install-skills`: replaces the agent skills MyGo ships in the project with the new version's copy.
+3. `go tool mygo migrate-ui`: a preview first, to see whether any old-style code needs rewriting. Only if it does, run it again with `-write`.
+4. `go tool mygo vet .`: a health check of the native UI code.
+5. `go test`: runs the tests.
+
+We tried this path on a template project pinned to an earlier beta. The tests passed before the upgrade. Step 1 printed one line saying it had upgraded from the old version to v1.0.0-beta.10. Step 3 said there was nothing to migrate. vet printed nothing, and nothing means no findings. The tests passed again. All this shows is that an untouched template project upgrades cleanly. Your tool has a few hundred lines the agent wrote, and wherever the API changed, that code has to change with it. That's why steps 4 and 5 are the ones really guarding you. What you'll see at each step is in [Upgrade MyGo](/en/howto/upgrade/).
+
+<Callout type="tip" title="A bad upgrade can be switched back">
+Have the agent note the old version number before upgrading. If the tests fail afterwards and there's no quick fix, have it use the command from step 1 to switch back to the version it noted. In our test, after switching back, `go tool mygo version` printed the old version again and the tests passed as before.
+</Callout>
+
+## Stuck?
+
+<Q q="The tests fail after the upgrade.">
+<p>Don't rush to let it edit. Hand the error to the agent as it is and have it explain: which MyGo API changed, how it plans to adapt, and then run vet and the tests again after the change. How to hand over an error and confirm the fix is real is in <a href="/en/howto/build-error/">What to do when the build fails</a>. If today isn't the day for it, switch back to the old version as described above.</p>
+</Q>
+<Q q="I followed a tutorial elsewhere and the version in its commands isn't the one on this site.">
+<p>Check whether that version starts with <code>1.0.0-beta</code>. If so, it's simply newer or older than the one this site was checked on, and your project's <code>go.mod</code> is what counts. If it starts with <code>0.</code>, it's an old release from before 1.0 with a different API, and the pages here won't match. See <a href="/en/howto/latest-trap/">Why @latest installs an old version</a>.</p>
+</Q>
+<Q q="What is migrate-ui for? Do I run it on every upgrade?">
+<p>The docs say it rewrites native UI written for the API from before 1.0 toward the 1.0 API. Without <code>-write</code> it only lists the files it would change. With it, it writes them. If your project was created on a 1.0 beta there's nothing for it to rewrite: in our test it printed <code>nothing to migrate</code>. A preview does no harm, which is why it stays in the steps. The details are in the official <a href="https://mygo.run/docs/ui/migration">migration guide</a>.</p>
+</Q>
+<Q q="Will an app I've already packaged and given to someone turn into the new version by itself?">
+<p>No. What they have is the app as it was when you packaged it. After you upgrade and package again, you give them the new one. The official docs describe a system of <a href="https://mygo.run/docs/updates">auto-updates</a> that works from signed releases. We haven't tested it, so this page leaves it there.</p>
+</Q>
+
+<Checkpoint id="guide-7" items={["I know the MyGo version my project uses is recorded in go.mod and doesn't change when a new release ships", "I've had the agent check, and I can say which version my project is on", "I can name the three cases where upgrading is worth it, and I know a new release alone isn't one", "I know vet and the tests confirm nothing broke after an upgrade, and that I can switch back to the old version if needed"]} />
+
+That's the end of the full guide. From here on, look things up as they come: [How-to](/en/howto/) for a specific job, the [Wiki](/en/wiki/) for a word you don't know.

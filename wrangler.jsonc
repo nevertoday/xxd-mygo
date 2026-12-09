@@ -1,0 +1,14 @@
+// 教程站计划部署到 Cloudflare（纯静态，Workers 静态资源）：https://mygo.xiaoxiaodong.ai。还没有部署过（2026-12-09 建的骨架）。
+// 部署：npm run release（先构建、跑检查、确认没有还空着的页，再 wrangler deploy）
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "xxd-mygo-site",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+  "routes": [{ "pattern": "mygo.xiaoxiaodong.ai", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+}

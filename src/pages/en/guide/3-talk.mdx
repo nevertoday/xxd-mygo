@@ -1,0 +1,98 @@
+---
+layout: ../../../layouts/Guide.astro
+step: 3
+need: Go and an agent on your computer (step 1), and a choice between native UI and a web-page window (step 2)
+checked: v1.0.0-beta.10
+tldr: Turn an idea into a request an agent can deliver by naming what you want, what counts as done, how it should show you, and what to leave alone for now.
+description: "How to word a request to an agent: why a vague sentence gets you something guessed; the four things a clear request names (what you want, what counts as done, how to show you the result, what to leave alone for now); stating done as something a test can verify; changing one thing at a time afterwards; the agent runs commands on your computer, so read before you approve."
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Reply from "../../../components/Reply.astro";
+import Quiz from "../../../components/Quiz.astro";
+import Checkpoint from "../../../components/Checkpoint.astro";
+
+A teacher notices that when she calls on students, it's always the same few in the front row. She wants a small tool that picks at random: paste in a class list, click once to draw a name, and nobody gets drawn twice in the same round.
+
+The first thing she says to her <Term k="智能体" /> is: "Make me a roll-call app."
+
+Twenty minutes later it says it's finished. She opens it and finds a login page, class management, an attendance report, and somewhere in a corner a button that draws a name. Two clicks, and the same student comes up twice. The agent wasn't lazy. If anything it worked hard. That sentence simply left too many blanks, it had to guess at every one, and what it guessed was "what a roll-call app usually has", not what she wanted.
+
+<mark>How far the agent's result lands from what you wanted is about how much your request left unsaid. Say four things: what you want, what counts as done, how it should show you the result, and what to leave alone for now.</mark>
+
+## The four things, one at a time
+
+<strong>What you want</strong>. Skip the technology and describe the scene of using it: who uses it, where, what's visible in the window, what happens after a click. The teacher can say: one big box to paste the list into, one button, the drawn name in large letters. Only two technical points are worth saying yourself, because an agent left to choose tends to drift: which MyGo template, and which version.
+
+<strong>What counts as done</strong>. This is the one people leave out, and the one that helps most. An agent can't build to "easy to use" or "no mistakes". It needs something that can be checked true or false: thirty students, thirty draws in a row, each name exactly once. Put that precisely and it can write the sentence as a test. A test is a short piece of code that clicks the buttons for you and then checks the outcome, and the official docs say a native UI project does this without opening a window when you run `go test`. From then on it reruns the tests after every change and knows on the spot when something breaks.
+
+<strong>How it should show you</strong>. "Done" by itself doesn't count as handing over. Have it give you the test results exactly as printed, and tell you which command to run when you want to see the window. For a quick look first, you can also ask for a picture of the interface. [Step 4](/en/guide/4-check/) covers these in detail.
+
+<strong>What to leave alone for now</strong>. Agents like to do extra. Cross off by name what you don't want yet: no login, no saving, no statistics. That doesn't rule them out forever. The smaller the first version, the more clearly you can see whether it's right.
+
+## Putting the four into one request
+
+The teacher tries again. This time she picks a folder she keeps for practice, starts the agent inside it, and says:
+
+<Copy id="g3-clear" code={`I'm a teacher and I want [[a small random name picker to use in class]]. Build it from MyGo's native UI template (init with -template native, version v1.0.0-beta.10), in a new subfolder that you name.
+
+The window has only three things: [[one big box where I paste my class list, one name per line; a "Pick one" button; and the drawn name shown in large letters in the middle]].
+
+It's done only when all three of these hold, so please write them as tests: [[with 30 names in the list and 30 clicks in a row, every name comes up exactly once; the 31st click shows no name and tells me the round is over; after "Start over" I can draw from the top again]].
+
+Leave these out of this version: [[saving the list, more than one class, sound and animation]]. I'll add them later, one by one.
+
+When you finish, run the tests and go tool mygo vet . and paste the results to me as printed. I'll open the window myself, so tell me which folder to go into and which command to run.`} />
+
+It isn't short, but none of it is jargon. Every part is something she already knew. Swap the four dotted parts for your own tool and you have your first request. If all you want is the shortest possible opener, see the how-to [How to word the first prompt](/en/howto/first-prompt/).
+
+What it says back when it finishes will look roughly like this:
+
+<Reply code={`The project is created in the roll-call subfolder.
+
+Tests: 3, all passing
+  · 30 names drawn 30 times with no repeats
+  · the 31st draw shows "This round is over"
+  · drawing works again after "Start over"
+go tool mygo vet .: no output, nothing found
+
+Not done: saving the list, more than one class, sound and animation.
+
+To see the window: open another terminal window, go into the roll-call folder and run go tool mygo dev. Press Ctrl+C in that window when you're finished.`} />
+
+Hold that reply against your four things. Are the three parts you asked for there? Does each of the three "done" conditions have a result? Did it touch anything you told it not to? Did it say how to look? Whichever one is missing, ask about that one.
+
+You open the window yourself: press ⌘N in the terminal for another window, use `cd` to go into the project folder, and type the command it gave you. The command that keeps a window open holds on to its terminal the whole time, so don't hand it to the agent. With the agent's window free, you can keep talking to it.
+
+<Callout type="warn">
+Along the way the agent runs several commands: creating the project, running tests, running vet. All of them execute on your computer. Read what it proposes before you approve. If a command doesn't match the job, say it wants to delete something or reach outside this folder, stop and ask it why.
+</Callout>
+
+## Afterwards: one thing at a time
+
+Once the first version works, ideas arrive one after another. Don't save them up into one long message: change five things together, one breaks, and neither of you knows which change did it. One at a time, and each time have it explain its plan, then act, then run the tests:
+
+<Copy id="g3-next" code="I've looked at the name picker window and it works. Now add just one thing: [[names that were already drawn should be easy to spot in the list]]. Before you touch anything, tell me in two or three sentences how you plan to do it, and wait for my OK. Leave everything else as it is. Afterwards rerun every test, and add one for this new behavior too." />
+
+<Quiz q="Which of these sentences says what counts as done?" options={["The interface should be clean and pleasant to use", "With 30 names and 30 draws in a row, every name comes up exactly once", "Please implement it in the most reliable way"]} answer={2} why="This one <strong>can be checked true or false</strong>: draw thirty times, count the repeats, and it's either right or wrong, so the agent can write it straight into a test. Clean and most reliable mean something different to everyone, so it can only guess." />
+
+With the whole request said, the next step covers [making it check itself](/en/guide/4-check/), so the word "done" comes with proof.
+
+## Stuck?
+
+<Q q="It built a pile of things I never asked for.">
+<p>Don't start patching the pile. Tell it which parts you didn't ask for, have it remove them, and have it rerun the tests. Next time, include the "leave these out of this version" sentence, and the habit of doing extra shrinks a lot.</p>
+</Q>
+<Q q="I can't describe what the interface should look like.">
+<p>You don't need to describe looks. Describe use: "I paste the list first, then click once, and I'd like to see a name, big enough to read from the back row." Going step by step in the order you'd use it works better than adjectives. You can also turn it around and have it go first: "Don't write code yet. In a few sentences, describe which things you plan to put in the window and where."</p>
+</Q>
+<Q q="It asks me technical questions I can't answer.">
+<p>Say honestly that you don't know, and have it lay the choice out for you: "I've never written code. In plain words, how would these two options differ for me as the user, and which do you recommend?" For anything it says will affect later choices, have it pause while you think.</p>
+</Q>
+<Q q="It says everything passes, but it goes wrong as soon as I use it.">
+<p>Then your "done" list missed a condition and no test covers it. Tell it exactly what you saw: what you did, what you expected, what happened. Then ask it to first add a test that catches this problem, watch that test fail, and only then fix it.</p>
+</Q>
+
+<Checkpoint id="guide-3" items={["I can name the four things in a good request: what I want, what counts as done, how to show me the result, what to leave alone for now", "I've written at least one done condition for my own tool that can be checked true or false, not something like easy to use", "My request names the template and the version", "I know that after the first version I ask for one thing at a time and have it explain its plan first", "I know its commands execute on my computer, and I read them before approving"]} />

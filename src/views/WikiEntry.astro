@@ -1,0 +1,57 @@
+---
+// 一个 Wiki 条目：一句话、打个比方、在 MyGo 里、（可选）清单、常见误区、动手操作、相关条目。
+// 还没写的条目（数据里带 todo）只显示名字和「正在编写」，不出空的小标题。页尾一行小字：核对到 MyGo 的哪个版本（wiki.js 的 WIKI_CHECKED）。
+import Site from "../layouts/Site.astro";
+import { WIKI, WIKI_CHECKED } from "../data/wiki.js";
+import { wikiEntry, wikiGroupName } from "../data/wiki.i18n.js";
+import { wikiHref, howtoHref, stepHref, HOWTO_FLAT, STEPS, link, langOf, t } from "../data/nav.js";
+import { ui } from "../data/ui.js";
+import { fmt } from "../l10n/load.js";
+import { inline, plain } from "../lib/md.js";
+import { wikiOg } from "../data/og.js";
+interface Props { slug: string }
+const lang = langOf(Astro.url.pathname);
+const local = (x) => ({ ...wikiEntry(x, lang), group: wikiGroupName(x.group, lang) });
+const raw = WIKI.find((x) => x.slug === Astro.props.slug);
+const w = local(raw);
+const titleOf = (slug) => { const x = WIKI.find((y) => y.slug === slug); if (!x) throw new Error(`Wiki 里没有 ${slug}`); return local(x).title; };
+const howto = w.howto && HOWTO_FLAT.find((h) => h.slug === w.howto);
+const step = w.step !== undefined && STEPS.find((s) => s.n === w.step);
+const T = ui(lang).wikiEntry;
+const pending = !!raw.todo;
+const headings = pending ? [] : [
+  { slug: "like", text: T.like, depth: 2 },
+  { slug: "here", text: T.here, depth: 2 },
+  ...(w.list ? [{ slug: "list", text: w.listTitle ?? T.list, depth: 2 }] : []),
+  { slug: "myths", text: T.myths, depth: 2 },
+];
+---
+<Site title={`${w.title} · Wiki`} description={pending ? undefined : plain(w.one)} headings={headings} og={wikiOg(w.slug, lang)}>
+  <article class="xxd-prose wiki">
+    <ol class="xxd-breadcrumbs" data-size="sm"><li><a href={link("/wiki/", lang)}>Wiki</a></li><li>{w.group}</li><li aria-current="page">{w.title}</li></ol>
+    <h1>{w.title}</h1>
+    {pending ? <p class="wiki__see">{T.pending}</p> : (
+    <>
+    <p class="wiki__one" set:html={inline(w.one)} />
+    <h2 id="like">{T.like}</h2>
+    <p set:html={inline(w.like)} />
+    <h2 id="here">{T.here}</h2>
+    {(Array.isArray(w.here) ? w.here : [w.here]).map((p) => <p set:html={inline(p)} />)}
+    {w.list && (
+      <>
+        <h2 id="list">{w.listTitle ?? T.list}</h2>
+        <table>
+          <thead><tr><th>{w.listHead?.[0] ?? T.head[0]}</th><th>{w.listHead?.[1] ?? T.head[1]}</th></tr></thead>
+          <tbody>{w.list.map(([a, b]) => <tr><td set:html={inline(a)} /><td set:html={inline(b)} /></tr>)}</tbody>
+        </table>
+      </>
+    )}
+    <h2 id="myths">{T.myths}</h2>
+    <ul>{w.myths.map((m) => <li set:html={inline(m)} />)}</ul>
+    {(howto || step) && <p>{T.try}{step && <a href={stepHref(step, lang)}>{fmt(T.step, { n: step.n })}{t(step, "title", lang)}</a>}{howto && step && T.sep}{howto && <a href={howtoHref(howto.slug, lang)}>{t(howto, "title", lang)}</a>}</p>}
+    {w.see?.length > 0 && <p class="wiki__see">{T.see}{w.see.map((s, i) => <>{i > 0 && T.sep}<a href={wikiHref(s, lang)}>{titleOf(s)}</a></>)}</p>}
+    <p class="wiki__see checked-note">{fmt(ui(lang).site.checked, { v: WIKI_CHECKED })}</p>
+    </>
+    )}
+  </article>
+</Site>

@@ -1,0 +1,18 @@
+---
+// 猜一猜：一道选择题，点一个选项马上知道对不对。答对了才显示解释（why），答错的选项划掉，可以接着选。
+// 一页最多一道，放在这页讲完核心那件事之后。题目问的是读者刚学到的那一个判断，不考记忆、不设陷阱。
+// 选项 2 到 4 个，每个一句短话；answer 是第几个（从 1 数）；why 里可以用 <strong>、<code>。
+import { langOf } from "../data/nav.js";
+import { ui } from "../data/ui.js";
+interface Props { q: string; options: string[]; answer: number; why: string }
+const T = ui(langOf(Astro.url.pathname)).quiz;
+const { q, options, answer, why } = Astro.props;
+---
+<div class="quiz" data-quiz={answer} data-right={T.right} data-wrong={T.wrong}>
+  <p class="quiz__title"><i data-xxd-icon="Lightbulb" data-size="16"></i>{T.title}</p>
+  <p class="quiz__q">{q}</p>
+  <div class="quiz__opts">
+    {options.map((o, i) => <button class="xxd-btn quiz__opt" data-variant="ghost" type="button" data-n={i + 1}>{o}</button>)}
+  </div>
+  <p class="quiz__fb" role="status" hidden><strong class="quiz__verdict"></strong><span class="quiz__why" hidden set:html={why} /></p>
+</div>

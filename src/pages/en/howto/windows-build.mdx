@@ -1,0 +1,73 @@
+---
+layout: ../../../layouts/HowTo.astro
+slug: windows-build
+step: 6
+time: 10 minutes
+for: You built the app on a Mac and the other computer that should run it is a Windows PC
+checked: v1.0.0-beta.10
+tldr: Have the agent build a Windows .exe on your Mac, know which folder to hand over, and be clear that it still lacks an installer and a signature and that this site never ran it on Windows.
+description: Building the Windows version on a Mac with go tool mygo build -platform windows/amd64; the result lands in build/windows-amd64/ and in our test was an .exe with its resource files beside it; without NSIS the installer is skipped with a one-line note; what the official docs say about Windows signing and SmartScreen; this site has not run the .exe on Windows.
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Reply from "../../../components/Reply.astro";
+
+You built the app on a Mac, but the other computer that should run it is a Windows PC.
+
+<mark>You don't have to go to Windows to make the Windows version: tell the packaging command on your Mac that the target is Windows and it hands you an .exe. That .exe just has no installer and no signature, and this site hasn't run it on Windows.</mark>
+
+## Why a Mac can build it
+
+The official docs say any machine can compile a MyGo app for every platform, so the <Term k="打包" /> command has a `-platform` flag that says who this build is for. For an ordinary 64-bit Windows PC that's written `windows/amd64`. The platform requirements on the [docs home page](https://mygo.run/docs) say apps run on Windows 10 and 11, and that a native UI app needs nothing extra installed on the other computer.
+
+## What to say to the agent
+
+<Copy id="windows-build-ask" code="The other computer at home runs Windows. Build a Windows version of this project here on my Mac, for an ordinary 64-bit PC. Run the tests first and only build if they pass. Afterwards tell me which new folder appeared in build, which files are in it, and whether the terminal said it skipped anything. If you'd need to install other software to continue, stop and ask me first." />
+
+The <Term k="智能体" /> should run this:
+
+```sh
+go tool mygo build -platform windows/amd64
+```
+
+## What you'll see
+
+In our test on an Apple-silicon Mac, the result was in `build/windows-amd64/`: an `.exe` named after the app (for the practice app under its Chinese name, `倒数日.exe`, 11.2 MB), and beside it the resource files the app ships with, which in our test was the icon picture. During the build the terminal showed this line:
+
+<Reply title="From our test, shortened" code="Skipping the Windows installer: install NSIS (makensis), or build with -skip-installer" />
+
+That's not an error. It says this Mac doesn't have NSIS, the tool that makes installers, so only the `.exe` was produced and no installer.
+
+When you hand it over, <u>give the whole `build/windows-amd64/` folder, not just the `.exe`</u>: the docs say that on Windows an app's resource files sit next to the executable, and that's where the running app looks for them.
+
+## What it still lacks
+
+The most important one first: <strong>we have not run this `.exe` on Windows.</strong> Everything above stops at "it was built on a Mac and the file is a Windows executable". Whether it opens on Windows, whether the interface looks right and whether it keeps its data are things to try yourself on that computer before you rely on it.
+
+The other two are spelled out in the official docs:
+
+- An installer. The docs say that with NSIS present, packaging also produces a setup program, which installs the app for the current user and adds a Start menu shortcut and an uninstall entry. How to get NSIS on a Mac is in [the Windows section of the docs](https://mygo.run/docs/distribution). We haven't tested the path with NSIS installed.
+- A signature. The docs say unsigned apps make Windows SmartScreen warn users, and that the proper answer is signing the executable and the installer with a code signing certificate. How to configure one is in the official [Building and distributing](https://mygo.run/docs/distribution) page. We haven't tested this step.
+
+<Callout type="tip">
+What to do when Windows shows a warning is up to the person using that computer, and this site doesn't walk through it. If you're sending the app to other people, do the signing.
+</Callout>
+
+## Stuck?
+
+<Q q="The agent says it needs to install NSIS first. Should I approve?">
+<p>If all you want is an <code>.exe</code> that runs, no. Without NSIS, MyGo simply skips the installer. Install it only if you want the installer, and before that have the agent show you the command it means to run and compare it with the official docs.</p>
+</Q>
+<Q q="The other computer is a Windows PC with an ARM chip.">
+<p>The targets the docs list include <code>windows/arm64</code>. Change that sentence of the prompt to "for a Windows PC with an ARM chip". We haven't built this target.</p>
+</Q>
+<Q q="The .exe has a Chinese name. Is that a problem?">
+<p>In our test the file name was simply the app's name, so a Chinese name gives a Chinese-named <code>.exe</code>. The docs mention that some tools only handle ASCII paths and offer settings for a separate display name and install folder name on Windows. See the official <a href="https://mygo.run/docs/configuration">Configuration</a> page.</p>
+</Q>
+<Q q="Can one run produce both the Mac and the Windows version?">
+<p>Yes. The docs say <code>-platform</code> takes several targets separated by commas. In our test, one run producing a universal Mac build, the Windows build and the browser build took about 28 seconds. Have the agent write the command from the official <a href="https://mygo.run/docs/cli">CLI reference</a>.</p>
+</Q>
+
+If the other person has neither a Mac nor any wish to install things, there's one more route: [build a version that runs in a browser](/en/howto/web-build/).

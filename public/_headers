@@ -1,0 +1,13 @@
+/xxd/*
+  Cache-Control: public, max-age=86400
+/site.css
+  Cache-Control: public, max-age=3600
+/site.js
+  Cache-Control: public, max-age=3600
+# Cloudflare 的 Speed Brain 会给每个页面加一条预取规则，但它自己又拒绝 Worker 托管站点的预取（503），读者每点一次链接白发一个请求。
+# 页面自己带一条空规则，Cloudflare 就不再加它那条。
+/*
+  Speculation-Rules: "/speculation-none.json"
+/speculation-none.json
+  Content-Type: application/speculationrules+json
+  Cache-Control: public, max-age=86400

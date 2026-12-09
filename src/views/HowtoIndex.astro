@@ -1,0 +1,22 @@
+---
+import Site from "../layouts/Site.astro";
+import { HOWTO, howtoHref, langOf, t } from "../data/nav.js";
+import { ui } from "../data/ui.js";
+const lang = langOf(Astro.url.pathname);
+const headings = HOWTO.map((g, i) => ({ slug: `g${i}`, text: t(g, "group", lang), depth: 2 }));
+const T = ui(lang).howtoIndex;
+---
+<Site title={T.h} headings={headings}>
+  <article class="xxd-prose">
+    <h1>{T.h}</h1>
+    <p>{T.p}</p>
+    {HOWTO.map((g, i) => (
+      <>
+        <h2 id={`g${i}`}>{t(g, "group", lang)}</h2>
+        <ul class="xxd-list" data-interactive>
+          {g.items.map((it) => <li class="xxd-list__item"><a class="xxd-list__main list-link" href={howtoHref(it.slug, lang)}><span class="xxd-list__title">{t(it, "title", lang)}</span><span class="xxd-list__meta">{t(it, "sum", lang)}</span></a></li>)}
+        </ul>
+      </>
+    ))}
+  </article>
+</Site>

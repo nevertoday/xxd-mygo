@@ -1,0 +1,64 @@
+---
+layout: ../../../layouts/HowTo.astro
+slug: window-picture
+step: 4
+time: 10 minutes
+for: The agent says it's done and you'd like a look at the interface, without windows popping up again and again
+checked: v1.0.0-beta.10
+tldr: Have the agent write a test that draws the interface to a picture file and hands it to you. No window opens, you get one in light and one in dark, and every run draws the same picture.
+description: Using tt.Image() in a test to render native UI to a PNG. Why no window is needed, what to say to the agent, getting one picture each in light and dark (tt.SetDark), what to look for in the pictures, and how a picture differs from the real window. With a pair of pictures from our own test.
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Reply from "../../../components/Reply.astro";
+import Shot from "../../../components/Shot.astro";
+
+There are a dozen plants on the balcony, and each wants water on its own schedule: the mint every three days, the succulents every two weeks. You have an <Term k="智能体" /> build a watering schedule. You enter how often each pot needs water, and it tells you which ones are due today. The agent works on it all afternoon, and after every change you want to see how it looks. But every look means opening a window, closing it, and opening it again next time. If you're busy with something else, you also have to go hunting for where that window went.
+
+<mark>Seeing the interface doesn't require a window. A MyGo test can draw the interface straight to a picture file: nothing pops up, it works in light and in dark, and the same content draws the same picture every time.</mark>
+
+## Why a test can draw a picture
+
+This works for MyGo's <Term k="原生界面" />. The official docs say the tester (`ui.NewTester`) opens no window and lays out and paints each frame in memory. `tt.Image()` turns the last frame into an image, and `tt.SetDark` switches between light and dark. The tester's clock is fixed too and doesn't follow real time, so a run today and a run next month draw the same picture. See the official [Testing](https://mygo.run/docs/ui/testing) page.
+
+## What to say to the agent
+
+<Copy id="window-picture-ask" code="Add a test to the watering schedule whose only job is to make pictures. Put in [[four plants, one due today and one already late]], then have the test draw the interface to a picture file without opening a window, one in light and one in dark, saved in a shots folder inside the project. Ordinary test runs shouldn't make pictures, only when I ask. When you're done, tell me where the two pictures are and which command makes them again." />
+
+Keep the sentence about ordinary test runs. Without it, the pictures in the folder get redrawn every time the tests run.
+
+## What you get back
+
+We did exactly this (in our test, on an Apple-silicon Mac). The agent added a picture-making test, and what it ran was still `go test`, with one extra setting that says where the pictures go. Once compiled, making both pictures took under a second, and no window appeared at any point. These are the two pictures:
+
+<Shot src="window-picture/light.png" w={960} h={800} alt="The watering schedule in light mode, with Chinese labels: a name field, a number for the interval and an Add button at the top, then four rows. One plant is 1 day late, one is due today, one has 2 days left and one has 10 days left, each with a Watered button on the right" caption="The watering schedule, light. This isn't a screenshot: tt.Image() drew it inside a test." />
+
+<Shot src="window-picture/dark.png" w={960} h={800} alt="The same watering schedule in dark mode: identical content, dark background, light text" caption="The same interface, dark: one extra tt.SetDark call in the test." />
+
+We then ran it twice more, and the picture files from the two runs were identical, down to the last byte. That's what "the same picture every time" buys you: if a picture changes one day, the interface really changed.
+
+## What to look for
+
+Open the two files the agent pointed you to and check three things. Is everything you asked for there: four plants, each row with a **浇了** (Watered) button? Does what should stand out actually stand out: are the pots due today or already late at the top? And in the dark one, can you still read the text?
+
+If something's off, say so straight from the picture: "make the late row red, then draw the pictures again." You can go back and forth like this several times without opening a window.
+
+<Callout type="warn" title="A picture isn't the real window">
+The picture shows only what's inside the window, with no title bar or frame. When we tested Days Until we also found that the date field in the picture read 12/9/2026, which is the tester's format, while the real window follows your system's region format. So pictures are for looking again and again while things change. Before you call it finished, open the real app and click through it.
+</Callout>
+
+## Stuck?
+
+<Q q="It says the pictures are ready, but I can't find the files.">
+<p>Ask it to give the full path of each picture. In our run they were saved in a <code>shots</code> folder inside the project folder. If it saved them outside the project, ask it to move them in so they're easy to find later.</p>
+</Q>
+<Q q="I'd like to see what a narrower window looks like.">
+<p>The official docs say a tester can be resized (<code>tt.Resize</code>). Tell the agent "draw another one 360 wide", and it still won't need a window.</p>
+</Q>
+<Q q="Do I have to repeat this request after every change?">
+<p>No. The picture-making test stays in the project, so later on "draw the pictures again" is enough. To get a picture with every change automatically, see the standing request in <a href="/en/guide/4-check/">step 4 of the full guide</a>.</p>
+</Q>
+
+You now have a way to see the interface without opening a window. Putting it together with tests and vet, so the agent hands over all three after every change, is in [step 4 of the full guide](/en/guide/4-check/).

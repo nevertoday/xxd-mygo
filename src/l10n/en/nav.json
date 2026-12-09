@@ -1,0 +1,179 @@
+{
+  "lessons": {
+    "1-first-window": {
+      "title": "Have an agent open your first window",
+      "minutes": "30 minutes, not counting installing Go and an agent",
+      "sum": "After this you can hand an agent one request and have it create a MyGo project and pass the test that comes with it, then open the first window yourself with one command"
+    },
+    "2-make-it-yours": {
+      "title": "Turn it into your countdown app",
+      "minutes": "30 minutes",
+      "sum": "After this you can use a few plain sentences to have the agent turn the template into Days Until (name a thing, pick a date, see the days left) and prove with a test that it works"
+    },
+    "3-package-and-share": {
+      "title": "Package it, then decide how to share it",
+      "minutes": "20 minutes",
+      "sum": "After this you can build an app that opens with a double-click, and explain why it runs on your own Mac, why it gets blocked on someone else's, and which routes work"
+    }
+  },
+  "steps": {
+    "0-what": {
+      "title": "What MyGo is, and whether it fits you",
+      "minutes": "5-minute read",
+      "sum": "After this you can tell whether MyGo fits the small tool you have in mind, and what the official docs cover versus what this site covers"
+    },
+    "1-setup": {
+      "title": "Set up three things: Go, an agent, MyGo",
+      "minutes": "20 minutes",
+      "sum": "After this your computer has Go and a working agent, MyGo's doctor has checked the machine, and you know which of its notes you can ignore"
+    },
+    "2-two-kinds": {
+      "title": "Two kinds of window: a web page or native UI",
+      "minutes": "10-minute read",
+      "sum": "After this you can say how a web-page window differs from native UI and pick one for your own tool"
+    },
+    "3-talk": {
+      "title": "How to tell the agent what you want",
+      "minutes": "15 minutes",
+      "sum": "After this you can turn an idea into a request an agent can deliver: what you want, what counts as done, and what to leave alone for now"
+    },
+    "4-check": {
+      "title": "Make it check itself: tests, vet and pictures",
+      "minutes": "15 minutes",
+      "sum": "After this you can have the agent run the tests and vet (a check that comes with MyGo) after every change and hand you a picture of the interface, so you know whether it's right without reading code"
+    },
+    "5-desktop": {
+      "title": "What a desktop app can have: menus, tray, dialogs, notifications",
+      "minutes": "10-minute read",
+      "sum": "After this you know what menus, a tray icon, dialogs and notifications are, can decide whether your tool needs them, and can ask the agent for them"
+    },
+    "6-ship": {
+      "title": "Packaging, signing and distribution",
+      "minutes": "15-minute read",
+      "sum": "After this you can tell packaging, signing and notarization apart, and you know the routes for getting an app into someone else's hands and what each one needs"
+    },
+    "7-keep-up": {
+      "title": "Keeping up with versions during the beta",
+      "minutes": "10-minute read",
+      "sum": "After this you know how to see which version your project uses, when an upgrade is worth it, and how to confirm nothing broke afterwards"
+    }
+  },
+  "howtoGroups": {
+    "install": "Install and upgrade",
+    "agent": "Working with the agent",
+    "app": "Making it a real app",
+    "ship": "Packaging and sharing"
+  },
+  "howto": {
+    "install-go": {
+      "title": "Install Go and confirm it works",
+      "sum": "After this, asking Go for its version in the terminal gets an answer, and the version is new enough for MyGo"
+    },
+    "latest-trap": {
+      "title": "Why @latest installs an old version",
+      "sum": "After this you understand why the commands spell out a version, and you can tell whether you ended up on an old one"
+    },
+    "upgrade": {
+      "title": "Upgrade MyGo",
+      "sum": "After this your project runs on a newer MyGo, the bundled agent skills are refreshed, and the tests confirm nothing broke"
+    },
+    "first-prompt": {
+      "title": "How to word the first prompt",
+      "sum": "After this you have an opening request you can hand straight to an agent, and it will create the project and verify it by itself"
+    },
+    "agent-skills": {
+      "title": "Have your agent read MyGo's bundled skills",
+      "sum": "After this your agent reads the skill notes MyGo ships in the project before it starts changing things"
+    },
+    "build-error": {
+      "title": "What to do when the build fails",
+      "sum": "After this you know which lines of an error to hand to the agent and how to confirm the fix is real"
+    },
+    "window-picture": {
+      "title": "See the interface without opening a window",
+      "sum": "After this you can have the agent hand you a picture of the interface, so you see what it built without opening a window"
+    },
+    "save-data": {
+      "title": "Make the app remember things",
+      "sum": "After this your app still has what you entered when you reopen it, and you know where on the computer it keeps that"
+    },
+    "name-icon": {
+      "title": "Change the name, icon and version",
+      "sum": "After this your app has its own name, icon and version number, and the packaged files are named to match"
+    },
+    "share-mac": {
+      "title": "Sending it to another Mac: why it gets blocked",
+      "sum": "After this you understand why the app won't open on another Mac, and the proper routes that don't involve weakening the system's security"
+    },
+    "windows-build": {
+      "title": "Build the Windows version on a Mac",
+      "sum": "After this you have a Windows .exe built on your Mac, and you know what it still lacks and what this site hasn't verified"
+    },
+    "web-build": {
+      "title": "Build a version that runs in a browser",
+      "sum": "After this you have a folder you can put on any static host, and your app opens in a browser"
+    }
+  },
+  "glossary": {
+    "智能体": {
+      "label": "agent",
+      "tip": "An AI helper such as Claude Code or Codex that reads files, edits them and runs commands by itself. The commands run on your computer, so read what it proposes before you approve."
+    },
+    "Go": {
+      "label": "Go",
+      "tip": "A programming language, and the toolchain that compiles code into an app. MyGo apps are written in it and built with it: you install it, but you don't have to learn it."
+    },
+    "模块": {
+      "label": "module",
+      "tip": "Go's unit for one project: a folder plus a list called go.mod that records the project's name and the exact version of everything it uses."
+    },
+    "原生界面": {
+      "label": "native UI",
+      "tip": "An interface MyGo draws itself on the GPU, written in Go alone: no HTML, no JavaScript and no webview."
+    },
+    "webview": {
+      "label": "webview",
+      "tip": "The part of the operating system that shows a web page inside an app's window: WKWebView on macOS, WebView2 on Windows, WebKitGTK on Linux."
+    },
+    "信号": {
+      "label": "signal",
+      "tip": "A small box in native UI that holds a value that changes. When the value changes, the parts of the interface that show it update by themselves."
+    },
+    "热重载": {
+      "label": "live reload",
+      "tip": "Keeping the app open while you develop: when the code is saved, MyGo rebuilds and restarts it, and if the new build fails to compile, the previous one keeps running."
+    },
+    "打包": {
+      "label": "packaging",
+      "tip": "Turning the project into something people can install: an .app and a .dmg on macOS, an .exe and an installer on Windows."
+    },
+    "签名": {
+      "label": "code signing",
+      "tip": "Stamping an app with who made it, which the system uses to decide whether to let it run. MyGo signs ad hoc by default: its docs say such an app runs on the Mac that built it, and Gatekeeper blocks it on others."
+    },
+    "公证": {
+      "label": "notarization",
+      "tip": "Submitting a signed app to Apple to be checked. To ship to other Macs, an app needs this on top of a Developer ID signature."
+    },
+    "门禁": {
+      "label": "Gatekeeper",
+      "tip": "A security check built into macOS for software that was downloaded or sent to you. An app with only an ad hoc signature gets blocked by it when sent to someone else's Mac."
+    },
+    "终端": {
+      "label": "terminal",
+      "tip": "The window where you type commands. Agents run in a terminal, and every command on this site runs there too."
+    },
+    "测试": {
+      "label": "test",
+      "tip": "A piece of code that checks the app for you, written by the agent. Running it tells you whether things like \"clicking add puts a new row in the list\" still hold."
+    },
+    "编译": {
+      "label": "compile",
+      "tip": "Translating code people can read into a program the computer can run directly. Go does this step, and mistakes in the code often show up right here."
+    },
+    "beta": {
+      "label": "beta",
+      "tip": "A test release before the final one. MyGo 1.0 is still in beta and ships often, so commands and APIs may change. That's why every page here says which version it was checked on."
+    }
+  }
+}

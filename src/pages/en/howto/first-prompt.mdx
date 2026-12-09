@@ -1,0 +1,81 @@
+---
+layout: ../../../layouts/HowTo.astro
+slug: first-prompt
+step: 3
+time: 15 minutes
+for: Go and an agent are installed, and you're facing an empty folder with no idea what to say first
+checked: v1.0.0-beta.10
+tldr: Have an opening request you can hand straight to an agent, so it creates a native UI project at the named version, passes the bundled test, then stops and waits for you.
+description: "How to write the first request to an agent: one job only (create the project and verify it), name the template and the version, say what to report and where to stop; which commands it will run; how long project creation and the first test took in our test and which files appear; how to confirm it worked; the tool itself comes afterwards."
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Reply from "../../../components/Reply.astro";
+
+Someone who sits in a lot of meetings wants a small thing to put on the meeting-room screen: enter how many people came and a figure per person per hour, press start, and a number climbs with the clock, so everyone can see what the meeting has "spent" so far. The idea is clear. But facing the <Term k="智能体" /> and its blinking cursor, he's stuck. Does the first message describe the idea, or tell it to install things? Should everything go in at once?
+
+<mark>The first request does one job: get the project created and prove it's sound. The tool itself waits until that footing is solid.</mark>
+
+Splitting it this way has a practical payoff. A freshly created project is MyGo's template with not a line changed. If the tests pass at that point, then Go, MyGo and this computer are all fine. When something breaks later, you know a later change caused it and you don't have to suspect the setup.
+
+## How to say it
+
+Pick a folder you keep for practice, go into it in the <Term k="终端" /> (the window where you type commands), start the agent, and give it this:
+
+<Copy id="fp-open" code={`I'd like to build a small MyGo desktop tool called [[Meeting Cost]]. Later on, its job will be: [[I enter how many people and a figure per person per hour, press start, and a number climbs with the clock]].
+
+Today is step one only: create the project from the native UI template in a new subfolder (you pick its name), then run the test the template comes with. Name the MyGo version as v1.0.0-beta.10, pass -template native to init, and use the name above for -name.
+
+When all of that is finished, tell me three things: which files were created, the last line the test printed, and which folder to go into and which command to run when I open the window myself. Then stop. Don't change one character of the template yet.`} />
+
+There are four parts in there, each with a job. The name and the purpose come first so the project gets the right name, not so the agent builds the tool now. The template and the version are named because those are the two choices it tends to get wrong: with no template named, the official docs say the default is the web frontend kind, and with no version it may reach for `@latest` and land on an old one (see [Why @latest installs an old version](/en/howto/latest-trap/)). "Tell me three things" is your acceptance list. And "then stop" keeps it from building the whole tool while it's warmed up.
+
+## What it runs, and what you'll see
+
+Given that request, the commands it proposes should be close to these three:
+
+```sh
+go run github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.10 init -template native -name "Meeting Cost" meeting-cost
+cd meeting-cost
+go test
+```
+
+The folder name at the end is the agent's pick, and something else is fine. Each of these executes on your computer, so read them as they're proposed: is the version after the `@` the one you named, and is `-template native` there? Approve once both are right.
+
+In our test on an Apple-silicon Mac, the first command took about 57 seconds on its first run, because MyGo's tool has to be downloaded and compiled, and it ended by printing a line with Created and the app's name, followed by a list of commands to use next. The first test run took about 8 seconds, and when it passes the last line starts with `ok`. Times on your computer will differ.
+
+Then it should answer you, roughly like this:
+
+<Reply code={`The project is created in the meeting-cost folder.
+
+1. Files created: main.go, main_test.go, go.mod, go.sum, mygo.json, .gitignore, resources/icon.png, plus two sets of notes for agents under .agents/skills/.
+2. Last line of the test: starts with ok, passing.
+3. To see the window: open another terminal window, go into the meeting-cost folder and run go tool mygo dev. Press Ctrl+C in that window when you're finished.
+
+I haven't changed the template. Waiting for your next step.`} />
+
+## How to confirm it worked
+
+Hold three things against your acceptance list. Files: its list matches the one above, and `main_test.go` and `mygo.json` in particular are there. If `index.html` or `package.json` show up, it created a web frontend project, so have it start over in another new subfolder. Tests: the last line starts with `ok`, not `FAIL`. Version: have it read you the `github.com/egoist/mygo` line from `go.mod`, which should end in the version you named.
+
+<Callout type="tip">
+The name shows up reshaped in a few places. In our test, creating a project with `-name "Days Until"` gave `days-until` as the name after `ok` on the test line and `com.example.daysuntil` as the identifier in `mygo.json`. A name in another script gets spelled out in Latin letters there (a Chinese name became pinyin). That isn't an error, and the app's name in `mygo.json` stays exactly as you wrote it.
+</Callout>
+
+With all three right, the footing is solid. Now it's the tool's turn: the four things that request should name are in [step 3](/en/guide/3-talk/) of the full guide.
+
+## Stuck?
+
+<Q q="It didn't stop and built the whole tool in one go.">
+<p>Don't rush to judge what it built. Have it run the tests by themselves and tell you the last line. If they pass you can keep going, though any later problem takes one more layer of checking. If you'd rather be sure, have it start over in another new subfolder with the same request, with one sentence added at the top: "This time only create the project, then stop."</p>
+</Q>
+<Q q="The test fails, and the template hasn't been touched.">
+<p>When an untouched template fails its test, the problem is most likely the setup and not you. Give the agent the full test output and ask it to run <code>go tool mygo doctor</code> and <code>go version</code> first, then say what's wrong. Also look back at <code>go.mod</code> to see whether the MyGo version is the one you named.</p>
+</Q>
+<Q q="It says init printed is not empty and stopped.">
+<p><code>init</code> only creates a project in a new or empty folder. In our test, a folder holding nothing but one hidden file you'd never normally see made it print <code>error: … is not empty</code> and stop, without asking whether to continue. That's why the request has it use a new subfolder: tell it "create it in a different new subfolder" and that's enough.</p>
+</Q>
+
+What this page gave you is an opener you can use as written and a three-line acceptance list. Remember its shape: one job at a time, the version named, and a clear statement of what to report and where to stop.

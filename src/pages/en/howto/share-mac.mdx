@@ -1,0 +1,65 @@
+---
+layout: ../../../layouts/HowTo.astro
+slug: share-mac
+step: 6
+time: 8-minute read
+for: The packaged app opens on your own Mac but won't open on another Mac you sent it to
+checked: v1.0.0-beta.10
+tldr: Understand why Gatekeeper blocks the app when you send it to another Mac, and pick the one of four routes that fits your case.
+description: Gatekeeper checks software that arrives from outside; MyGo's default ad hoc signature, which the docs say runs on the Mac that built the app and is blocked on others, and in our test showed as adhoc with the system's assessment rejected; four routes (use it on your own Mac, including packaging it yourself on the other Mac, the browser build, the Windows build, Developer ID plus notarization); which to try first in the commonest case; what this site hasn't tested.
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Reply from "../../../components/Reply.astro";
+
+A man's parents are getting older. Their pills are split across morning, noon and evening, and they keep losing track of whether this meal's dose has been taken. So he had an <Term k="智能体" /> build a pill tracker: three boxes a day, click one when it's taken. After a few good days on his own Mac he sent the app to his parents. That evening his mother phoned: it downloaded, she clicked it, and the computer said it can't be opened.
+
+<mark>The app isn't broken. All it carries is the ad hoc signature that packaging gives by default, with no Developer ID signature and no notarization, so when it's sent to another Mac, Gatekeeper can't tell who made it and won't let it run.</mark>
+
+## What Gatekeeper checks
+
+<Term k="门禁" /> is a security check built into macOS. According to Apple's own [explanation](https://support.apple.com/en-us/102445), it checks software that arrives from outside, such as things you download or things people send you. For an app from outside the App Store, macOS looks at two things: its Developer ID <Term k="签名" />, to verify that the app is from an identified developer and hasn't been altered, and Apple's <Term k="公证" />, meaning Apple checked it and found no known malware.
+
+Your app has neither. MyGo's docs say that unless you configure something else, <Term k="打包" /> signs ad hoc, and such apps run on the Mac that built them, while Gatekeeper blocks them on others. See [Building and distributing](https://mygo.run/docs/distribution).
+
+On an Apple-silicon Mac we had the system's own tools look at the `.app` packaged from the practice app (under its Chinese name, 倒数日):
+
+<Reply title="From our test, shortened" code={`Signature=adhoc
+TeamIdentifier=not set
+倒数日.app: rejected`} />
+
+The first line says the signature is ad hoc. The second says the app belongs to no developer team. The third is the system's assessment: not accepted. That assessment was made on the very Mac that built the app, and the app still opens there, because it was made there and doesn't count as arriving from outside. We had no second Mac to try, and we haven't seen the exact words that appear on the other person's screen.
+
+## Four routes
+
+1. <strong>Use it on your own Mac.</strong> For your parents' Mac, that means having the app packaged on that Mac. It only needs Go, not an agent: bring the project folder, open the terminal, `cd` into the project folder and type `go tool mygo build` yourself. Installing Go is covered in [Install Go and confirm it works](/en/howto/install-go/). This route follows from the sentence in the docs, and we haven't tried it on a second Mac.
+2. <strong>Build the browser version and send an address.</strong> Your parents open an address in a browser, with nothing to download or install. What you need is somewhere to host a web page. See [Build a version that runs in a browser](/en/howto/web-build/).
+3. <strong>Build the Windows version.</strong> Only if the other computer runs Windows. Your Mac can produce it. See [Build the Windows version on a Mac](/en/howto/windows-build/).
+4. <strong>Developer ID signature plus notarization.</strong> This is the way to give a Mac app to other people properly. You first join the Apple Developer Program, which is paid. For the cost and conditions, see [Apple's site](https://developer.apple.com/programs/). After that, the signing identity and the notarization settings go into `mygo.json`, and `go tool mygo build` does the signing, the submission and the attaching of Apple's ticket itself. The settings are in the official [Building and distributing](https://mygo.run/docs/distribution) page. We have not tested this route. If you take it, type your Apple account password into the terminal yourself. Don't paste it to the agent.
+
+The other person uses a Mac and you'd rather not join the developer program: that's the commonest case, and route 2 is the one to try first. Before any work starts, have the agent spell out what the browser version costs you:
+
+<Copy id="share-mac-web-first" code="I'd like a family member who uses a Mac to have this app. I'm not going to join Apple's developer program, so I want to try the browser version first. Don't start yet. Tell me two things: which features will behave differently in the browser version, and whether [[the boxes I click each day]] are still there after the browser is closed and opened again. If you haven't verified something, say so plainly." />
+
+For a tool that has to remember things, like the pill tracker, if the browser version can't keep its data, wait for your next visit and take route 1. Route 4 is worth looking at when many people will use the app for a long time.
+
+macOS leaves the person using the Mac a way to allow an app themselves, and Apple's support page describes it. That decision belongs to the person who received the app, and this site doesn't walk through it.
+
+## Stuck?
+
+<Q q="What if I zip the .app first, or send it inside the .dmg?">
+<p>That doesn't help. The signature is still the same ad hoc one. An archive or a disk image is only wrapping, and it doesn't change how the system judges the app inside.</p>
+</Q>
+<Q q="Why do apps other people send me open fine?">
+<p>Because their authors joined the Apple Developer Program, signed with a Developer ID and passed notarization. That's route 4 above.</p>
+</Q>
+<Q q="I packaged it on my parents' Mac, but it's empty. Where are the records I entered?">
+<p>Data isn't in the project folder, so it doesn't travel with the project. In our test the practice app kept its data on each Mac under <code>~/Library/Application Support/</code>, in a folder named after the app. A freshly packaged app starts empty on that Mac.</p>
+</Q>
+<Q q="When I change the app later, how do my parents get the update?">
+<p>On route 1, bring the new project folder and run <code>go tool mygo build</code> on that Mac again. On route 2, build the browser version again and upload it once more.</p>
+</Q>
+
+The full story of packaging, signing and notarization is in [step 6 of the full guide](/en/guide/6-ship/).

@@ -1,0 +1,84 @@
+---
+layout: ../../../layouts/HowTo.astro
+slug: web-build
+step: 6
+time: 15 minutes
+for: You'd like the app to open in a browser on another computer or a phone, with nothing to install
+checked: v1.0.0-beta.10
+tldr: Have the agent build a native UI app into a folder that is a static website, look at it on your own computer first, and know what putting it online needs and what a browser doesn't offer.
+description: go tool mygo build -platform web compiles a native UI app to WebAssembly and writes build/web/ (index.html, wasm_exec.js, the icon and a .wasm file); it is a static site that can't be opened by double-clicking; viewing it locally with the official go tool mygo dev -web; what static hosting is and how to have the agent lay out free options first; what doesn't exist in browsers; this site has tested neither data persistence nor hosting.
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Reply from "../../../components/Reply.astro";
+
+You'd like someone to use your app and they'd rather not install anything. Or you want a look at it on your phone. Making a separate app for every device is far too much. All you want is an address that opens.
+
+<mark>A native UI app can be built into a website as it is: the same code, one more "platform", and what comes out is a folder with a few files that a browser runs.</mark>
+
+## How this works
+
+The official docs say an app of native UI also runs in a browser: the code is compiled to WebAssembly, a program format browsers run directly, the interface is drawn on a canvas in the page, and nothing in the app has to change. In the <Term k="打包" /> command you write the platform as `web`. See the official [Browsers](https://mygo.run/docs/ui/browsers) page.
+
+Nothing gets installed on this route, so <Term k="门禁" /> on a Mac never comes into it. You pay for that with other limits, covered further down.
+
+## What to say to the agent
+
+<Copy id="web-build-ask" code="Build the browser version of this app. Afterwards tell me which files are in build/web and how big each is. And find out one more thing: in the browser version, is [[the list I ticked off]] still there after I reload the page? If you haven't verified it, say so plainly." />
+
+To build it, the <Term k="智能体" /> uses this:
+
+```sh
+go tool mygo build -platform web
+```
+
+## What you'll see
+
+In our test on an Apple-silicon Mac, the result was four files in `build/web/`:
+
+<Reply code={`index.html                          the page that opens the app
+wasm_exec.js                        Go's own loader script
+icon.png                            the icon
+<app-name>.<some characters>.wasm   the app itself`} />
+
+The docs say the characters in the middle of the `.wasm` name are derived from the file's content: same content, same name, which lets browsers cache it for good. In our test this file was 13.0 MB on disk for the practice app. How much actually travels when someone opens the app depends on whether the host compresses it, and we didn't measure that.
+
+<u>You can't look at this folder by double-clicking `index.html`</u>: the docs require a server to hand these files to the browser. For a look on your own computer, the development command from the docs is the least effort. Press ⌘N in the terminal for a second window, `cd` into the project folder, and type this yourself:
+
+```sh
+go tool mygo dev -web
+```
+
+The docs say it compiles the app for browsers, opens the browser to show it, and rebuilds when the code changes. In our test it printed `Serving at http://localhost:5174/`, an address that only opens on your own computer. When you've seen enough, go back to that terminal window and press Ctrl+C, and it stops.
+
+## Putting it online
+
+`build/web/` is a standard static site. In the docs' words it can be served "from anywhere". What you need is static hosting, a service that puts a folder online for you and gives you an address. If you don't have one, have the agent lay out the options first:
+
+<Copy id="web-build-host" code="I want to put the build/web folder online, but I have nowhere to host a web page. Don't start yet. Tell me which free options there are and what each needs me to sign up for, recommend one, and then walk me through it step by step. Wait for my OK before each step." />
+
+We have not tested the hosting step. Think about two things first: anyone who has the address can open it, so don't build in anything you wouldn't make public. And we haven't tested how it behaves in phone browsers either. What the docs state is that touchscreen input is supported.
+
+## What a browser doesn't have
+
+The docs list what has nothing in a browser to stand for it: windows that show web pages, application and Dock menus, tray icons, notifications, global shortcuts and file dialogs. Assistive technology such as screen readers doesn't see the app's content yet. The page decides the window's size.
+
+<Callout type="warn" title="Find out whether data is kept before you rely on it">
+In our test, the desktop version of the practice app kept its data in a file on the computer. Whether the browser version keeps data is something we have not tested. One of the official examples, a notes app, says in its source that in browsers it keeps the notes in memory, which means a reload loses them. That's why the prompt asks the agent about exactly this. If it can't give a clear answer, treat the browser version as "gone on reload".
+</Callout>
+
+## Stuck?
+
+<Q q="The browser shows a blank page, or the spinner never stops.">
+<p>First make sure you didn't open it by double-clicking the file. If the page shows an error message, copy it to the agent as it is and have it explain before it changes anything.</p>
+</Q>
+<Q q="The notifications and tray icon my app uses are gone.">
+<p>That's expected: the docs say those have nothing in a browser to stand for them. Have the agent tell you which features don't work in the browser version and, if it matters, hide the related buttons there.</p>
+</Q>
+<Q q="I changed the app, but the one online is still the old one.">
+<p>The browser version doesn't update itself. After a change, build again and upload the files in <code>build/web/</code> once more.</p>
+</Q>
+
+The browser version suits small tools you open for a quick look. For something that stays on the computer and sends notifications, the desktop version is the better fit. How to choose among the sharing routes is in [step 6 of the full guide](/en/guide/6-ship/).

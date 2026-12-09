@@ -1,0 +1,17 @@
+---
+// 术语：虚线下划线，悬停或键盘聚焦时出一句话解释；点一下进对应的 Wiki 条目（GLOSSARY 里没写 wiki 的，只有解释，不是链接）
+import { GLOSSARY, wikiHref, langOf, termOf } from "../data/nav.js";
+import { WIKI } from "../data/wiki.js";
+interface Props { k: string; text?: string }
+const { k, text } = Astro.props;
+const g = GLOSSARY[k];
+if (!g) throw new Error(`GLOSSARY 里没有「${k}」`);
+if (g.wiki && !WIKI.some((w) => w.slug === g.wiki)) throw new Error(`术语「${k}」指向的 Wiki 条目 ${g.wiki} 不存在`);
+const lang = langOf(Astro.url.pathname);
+// 名字和悬停解释在 nav.js 的 GLOSSARY（另外 8 种语言在 src/l10n/<语言>/nav.json 的 glossary，缺的用英文）。
+// 这些语言的页面上显示的词由翻译时传进来的 text 决定；还不是全站的语言链到英文 Wiki
+const T = termOf(k, lang);
+---
+{g.wiki
+  ? <a class="term" href={wikiHref(g.wiki, lang)} data-tooltip={T.tip}>{text ?? T.label}</a>
+  : <span class="term" tabindex="0" data-tooltip={T.tip}>{text ?? T.label}</span>}

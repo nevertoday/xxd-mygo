@@ -1,0 +1,84 @@
+---
+layout: ../../../layouts/HowTo.astro
+slug: upgrade
+step: 7
+time: 10 minutes
+for: Your project is pinned to an older MyGo and you now need a fix or a feature from a newer one
+checked: v1.0.0-beta.10
+tldr: Have the agent move the project to a newer MyGo, refresh the bundled skills, and confirm with vet and the tests that it passes both before and after.
+description: The five steps of a MyGo upgrade (go get -tool changes the version pinned in go.mod, install-skills refreshes the bundled agent skills, migrate-ui previews before it writes, mygo vet, go test); what each step printed in our test; how to confirm the upgrade took; what to do when tests fail and how to switch back.
+---
+import Callout from "../../../components/Callout.astro";
+import Term from "../../../components/Term.astro";
+import Q from "../../../components/Q.astro";
+import Copy from "../../../components/Copy.astro";
+import Reply from "../../../components/Reply.astro";
+
+Code your <Term k="智能体" /> wrote from the docs won't compile in your project, because the MyGo in the project doesn't have the thing it tried to use. Or you've hit a problem that the release notes of a newer version say is fixed. You check, and the project is still pinned several releases back. Now an upgrade is due.
+
+<mark>An upgrade is more than changing a number: run the tests first so you have a baseline, run them again afterwards, and only when both pass is the upgrade done.</mark>
+
+A word on whether to upgrade at all. A tool that works doesn't have to follow every release, and [step 7 of the full guide](/en/guide/7-keep-up/) explains why. It's worth the trip below when you need something the newer version has.
+
+## What to say to the agent
+
+Open your agent in the project folder and hand over the whole job in one go:
+
+<Copy id="upgrade-ask" code="Upgrade this project's MyGo to v1.0.0-beta.10. Go step by step and show me the terminal output of each step: first tell me which version is pinned now and run the tests. Then upgrade, refresh the skills MyGo bundles in the project, preview whether any old-style code needs migrating (don't write yet), and run vet and the tests. If the tests fail after the upgrade, stop and give me the error. Don't edit the code straight away." />
+
+The agent runs commands on your computer. The five below are everything it should propose, and all of them come from the official docs. If it proposes something else, ask why before you decide whether to approve.
+
+## The five steps, and what you'll see
+
+"In our test" below means what we saw on an Apple-silicon Mac when we took a template project pinned to an earlier beta up to this version.
+
+Step one, change the version. The <Term k="模块" /> list `go.mod` pins the MyGo your project uses, and the official docs give this command for updating it:
+
+```sh
+go get -tool github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.10
+```
+
+In our test it printed this line, with the old version replaced by a placeholder here:
+
+<Reply code="go: upgraded github.com/egoist/mygo <old version> => v1.0.0-beta.10" />
+
+Only that one line of `go.mod` changed.
+
+Step two, refresh the skills. `go tool mygo install-skills` replaces the skills MyGo bundles under `.agents/skills/` with the new version's copy. In our test it printed `• Installed skills in .agents/skills`. The docs carry a caution: <u>the bundled files are overwritten whole, so anything you edited inside them by hand is lost</u>. Skills and files you added yourself are kept.
+
+Step three, preview the migration. `go tool mygo migrate-ui` with nothing added only lists the files it would change. If the project was created on a 1.0 beta, in our test all it said was `nothing to migrate`. If it does list files, the project still has code written the pre-1.0 way. Then have the agent run it once more with `-write` and deal with every `TODO(mygo 1.0)` comment it leaves.
+
+Step four, the health check. `go tool mygo vet .` looks for the mistakes the 1.0 way of writing native UI makes easy. In our test it printed nothing when all was well. No output is good news.
+
+Step five, the tests. `go test` runs the project's tests again. In our test the last line started with `ok`.
+
+## Check that it worked
+
+When all three of these hold, the upgrade is done:
+
+- Have the agent run `go tool mygo version`. It prints `mygo 1.0.0-beta.10`.
+- vet prints nothing.
+- The last line of the tests is `ok`, the same as before the upgrade.
+
+Then go back to what you wanted in the first place and ask again for the thing that failed last time.
+
+<Callout type="warn">
+What we tried was an untouched template project going from an earlier 1.0 beta to this one, and it went through cleanly. Your project has code an agent wrote, and during the beta the API is still changing, so a failed compile or failed tests after an upgrade are possible. That doesn't mean you did something wrong. It means the code has to follow the new API, and steps four and five exist to catch exactly that.
+</Callout>
+
+## Stuck?
+
+<Q q="After the upgrade the tests fail, or the build reports errors.">
+<p>Hand the error to the agent as it is. Have it say which API changed and how it plans to adapt, then run vet and the tests again after the change. The official <a href="https://mygo.run/docs/ui/migration">migration guide</a> lists what changed item by item, and you can tell the agent to read it. How to hand over an error is in <a href="/en/howto/build-error/">What to do when the build fails</a>.</p>
+</Q>
+<Q q="I want to go back to the version I had.">
+<p>Have the agent use the command from step one with the version at the end replaced by the one it noted before upgrading, then run the tests again. In our test, after switching back this way, <code>go tool mygo version</code> printed the old version and the tests passed as before. That's why it pays to have the agent report the current version before it starts.</p>
+</Q>
+<Q q="The agent wants to upgrade with @latest.">
+<p>Don't approve that. Go's <code>@latest</code> skips test releases and would move the project to an old version from before 1.0. Have it spell out the version. The reason is in <a href="/en/howto/latest-trap/">Why @latest installs an old version</a>.</p>
+</Q>
+<Q q="My project is the web-frontend kind, not native UI.">
+<p>The five steps on this page were done in a native UI project. In a web-frontend project the command-line tool comes into the project as an npm package, and upgrading works differently. We haven't tested that, so please follow the official <a href="https://mygo.run/docs/cli">CLI reference</a>.</p>
+</Q>
+
+In the end an upgrade comes down to "run the tests before and after". The closer the tests are to what you actually care about, the calmer the upgrade. How to get the agent to write good tests is in [step 4 of the full guide](/en/guide/4-check/).

@@ -1,0 +1,102 @@
+---
+layout: ../../layouts/Guide.astro
+step: 1
+checked: v1.0.0-beta.10
+tldr: 电脑上有 Go 和一个能用的智能体，让 MyGo 的 doctor 查过这台电脑，并知道它的哪些提示可以不管。
+description: 做 MyGo 应用要的三样东西各管什么：Go 把代码编译成应用，智能体写代码和运行命令，MyGo 不用单独安装、由 Go 按写明的版本取来；怎么用 go version 和 mygo doctor 确认；doctor 输出里的对勾、横线和感叹号各是什么意思；Windows 和 Linux 上的步骤本站没有测过。
+---
+import Callout from "../../components/Callout.astro";
+import Term from "../../components/Term.astro";
+import Q from "../../components/Q.astro";
+import Copy from "../../components/Copy.astro";
+import Reply from "../../components/Reply.astro";
+import Quiz from "../../components/Quiz.astro";
+import Checkpoint from "../../components/Checkpoint.astro";
+
+一个学生想做一张自己的课程表：一周的课都在里面，打开的时候今天要上的排在最前面。他照网上的一段话把命令贴进<Term k="终端" />（打字下命令的那个窗口），回车，屏幕上只回了一行：`command not found: go`。
+
+这一行的意思很简单：电脑上还没有 Go。可是它没告诉他接下来该装什么、装几样、装完怎么知道装对了。这一步就把这几件事讲清楚。
+
+<mark>要的东西是三样，可真正要你动手装的只有两样：Go 和一个智能体。第三样 MyGo 不用单独装，建项目的那条命令里写着版本号，Go 会照着把它取来。</mark>
+
+## 三样东西各管什么
+
+拿学生的课程表来说。写代码、下命令的是<Term k="智能体" />（能自己读文件、改文件、运行命令的 AI，比如 Claude Code、Codex）。把代码变成应用的是 <Term k="Go" />，这个「变」的过程叫编译，就是把人和智能体看得懂的代码，翻成电脑能直接运行的程序。窗口长什么样、怎么<Term k="打包" />，由 MyGo 这个框架管。他不用学其中任何一样的内部，只要让它们都在场。
+
+## 第一样：Go
+
+MyGo 的官方文档要求 Go 1.27 或更新的版本（仓库的 README 写得更细，是 1.27.3 以上）。到 Go 官网的[下载页](https://go.dev/dl/)装当前的稳定版就满足了。Mac 和 Windows 上都是下载一个安装器、双击、一路照提示走，细节在 How-to 的[装 Go，并确认装对了](/howto/install-go/)。
+
+装完以后，<strong>新开</strong>一个终端窗口，输入 `go version` 再回车。在我们那台 Apple 芯片的 Mac 上，它回的是这样一行：
+
+<Reply title="实测的输出" code="go version go1.27.4 darwin/arm64" />
+
+`go` 后面紧跟的那串数字就是版本，你的可以比它新。后面的 `darwin/arm64` 说的是系统和芯片，`darwin` 就是 macOS，Windows 和 Intel 芯片的电脑上这一段不一样，属于正常。
+
+## 第二样：一个智能体
+
+本站拿 Claude Code 和 Codex 两个当例子，你有哪个就用哪个。还没有的话，三样里这一样最花时间：[新手第 1 课](/start/1-first-window/)开头的「开始之前」带着你从打开终端一直做到它能回话，先照那一段来。各家的细节以官网为准：[Claude Code 的文档](https://code.claude.com/docs/en/overview)、[Codex 的文档](https://developers.openai.com/codex/cli)。用的是你自己的订阅，价格也看官网。
+
+装好以后，习惯是这样的：新建一个空文件夹，在终端里进到这个文件夹，再启动智能体。它读的、改的就是这个文件夹里的东西，所以练习用一个新建的空文件夹，做坏了也不心疼。
+
+<Callout type="warn">
+智能体运行的命令是真的在你的电脑上执行的。所以它提议运行什么，先看一眼再同意；看不懂的命令，直接问它「这条是做什么的」，问明白了再点头。
+</Callout>
+
+## 第三样：MyGo，不用单独装
+
+官方文档的说法是，MyGo 的命令行工具本身是一个 Go 程序，Go 可以不安装就直接运行它。所以建项目的时候，智能体运行的是这样一条命令：
+
+```sh
+go run github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.10 init -template native my-app
+```
+
+`@` 后面是版本号，Go 照着它去取 MyGo。实测第一次运行大约用了 57 秒，因为要先下载、编译这个工具；第二次大约 4 秒。你的电脑和网络不一样，时间也会不一样，第一次等上一会儿是正常的。
+
+版本号一定要写明，不能换成 `@latest`，原因在 How-to 的[为什么 @latest 装到的是旧版](/howto/latest-trap/)。还有一件事顺带说一下：官方文档里，网页前端的项目另外需要 Bun（运行网页那一边工具的程序）；原生界面的项目只要 Go。新手三课走的是原生界面，所以这里不装 Bun。
+
+## 让 doctor 查一遍
+
+Go 和智能体都有了，就可以请 MyGo 自己来看这台电脑缺不缺东西。它有一个叫 `doctor` 的命令专做这件事。在那个空文件夹里对智能体说：
+
+<Copy id="g1-doctor" code="帮我确认这台电脑能不能做 MyGo 的桌面应用。先运行 go version，再运行 go run github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.10 doctor。这两条都只是检查，先不要建项目，也不要替我安装任何东西。看完告诉我：哪几行和做桌面应用有关，哪几行可以不管。" />
+
+实测 `doctor` 的输出是这样的（只留了几行，中间一行缩短了）：
+
+<Reply title="实测的输出（缩短了）" code={`✓ go         go version go1.27.4 darwin/arm64
+✓ bun        1.4.2
+✓ macOS      27.2.1 (WKWebView; macOS 12 or later is required)
+- makensis   not found (optional: the Windows installer, https://nsis.sourceforge.io)
+- codesign   not found (optional: a Developer ID to sign apps for other Macs)
+! xcode      only the command line tools ... (iOS apps need Xcode)
+! android    no SDK (needed for Android apps)`} />
+
+第一次看到感叹号，很容易以为出错了。其实这张单子要这样读：
+
+- `✓` 开头的是「找到了」。`go` 那一行的对勾只说明电脑上找得到 Go，它不比较版本；版本够不够，看的是前面 `go version` 报的那个数字。
+- `-` 开头的是可选的东西没装，行里自己写着 optional。比如 `makensis` 是做 Windows 安装包用的，`codesign` 那一行说的是没有给别的 Mac 签名用的证书。
+- `!` 开头的是提醒：没有完整的 Xcode、没有 Android SDK。括号里写着它们是做 iOS、Android 应用才要的。有的行后面还附着怎么装，做桌面应用不用照做。
+- `✗` 开头的才是真的缺了必需的东西，这时候最后还会多出一行 `some checks failed`。把 `✗` 那一行原样交给智能体。
+
+你的单子多几行、少几行都正常，它查的是你这台电脑。
+
+<Quiz q="doctor 的输出里有一行以 ! 开头，写着 android no SDK。你只想做一个桌面上用的课程表，该怎么办？" options={["先把 Android SDK 装上，不然后面会出错", "不用管，这一行说的是做 Android 应用才需要的东西", "说明 Go 没装好，重装一遍 Go"]} answer={2} why="<code>!</code> 和 <code>-</code> 开头的行都是可选项，括号里写着它们是给什么用的。真的缺东西时，那一行是 <code>✗</code> 开头。做桌面应用，<strong>没有 <code>✗</code>、<code>go version</code> 报的版本又够新</strong>，就可以往下走。" />
+
+三样东西到这里就齐了：Go 答得出版本，智能体能在一个空文件夹里干活，`doctor` 看过这台电脑、没有报 `✗`。下一步先不急着动手，花十分钟弄清楚[两种窗口](/guide/2-two-kinds/)差在哪。
+
+## 卡住了？
+
+<Q q="终端说 command not found: go。">
+<p>先看是不是装完以后没有重开终端。Go 的官方安装说明写着，装完要把开着的终端都关掉重开，新的设置才生效。重开以后还是这样，就照<a href="/howto/install-go/">装 Go，并确认装对了</a>从头对一遍。</p>
+</Q>
+<Q q="那条 go run 的命令运行以后半天没动静。">
+<p>第一次运行要下载并编译 MyGo 的命令行工具，实测大约 57 秒，网络慢的时候会更久。等它自己结束。如果最后是一段报错，把报错原样交给智能体，让它说说是哪里的问题。</p>
+</Q>
+<Q q="我是 Windows 或者 Linux，这一步一样吗？">
+<p>三样东西是一样的，但本站没有在 Windows 和 Linux 上做过这些步骤。装 Go 照 <a href="https://go.dev/doc/install">Go 官方的安装说明</a>；MyGo 在这两个系统上还要什么，官方文档的<a href="https://mygo.run/zh/docs/getting-started">快速开始</a>里写着，比如 Linux 上显示网页的窗口要另装系统部件，那一步照官方文档来。<code>doctor</code> 在你的系统上会列出它自己查到的东西。</p>
+</Q>
+<Q q="要不要装 Bun？">
+<p>走原生界面这条路不用。官方文档写的是：网页前端的项目需要 Bun，原生界面的项目只要 Go。两种的区别在<a href="/guide/2-two-kinds/">下一步</a>。</p>
+</Q>
+
+<Checkpoint id="guide-1" items={["新开一个终端，输入 go version，它回了一行带版本号的字，版本是 1.27 或更新", "我的智能体能在一个新建的空文件夹里启动，并且回我的话", "智能体运行过 doctor，输出里没有 ✗ 开头的行", "我知道 - 和 ! 开头的行是可选项，✗ 开头才是真的缺东西", "我知道 MyGo 不用单独装，版本号写在建项目的命令里"]} />

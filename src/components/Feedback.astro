@@ -1,0 +1,28 @@
+---
+// 每页末尾一行：这一页没看懂、照做不成，就到 GitHub 提出来（带好页面信息的模板），或者先翻常见问题。
+// 不放个人联系方式：学的人在 GitHub 上提问、讨论，大家都看得到，答案也能补进教程。
+import { link, langOf, fullLang, REPO } from "../data/nav.js";
+import { ui } from "../data/ui.js";
+interface Props { page: string }
+const lang = langOf(Astro.url.pathname);
+const site = Astro.site ? Astro.site.href.replace(/\/$/, "") : "";
+const url = site + Astro.url.pathname;
+// issue 模板：中文页用中文，其他语言都用英文（维护者看得懂）；页面上的文字跟页面语言走（src/data/ui.js 的 feedback）
+const ISSUE = lang === "zh"
+  ? {
+      title: `[教程反馈] ${Astro.props.page}`,
+      body: `页面：${url}\n\n哪里没看懂 / 照做不成功：\n\n系统（macOS / Windows / Linux 和版本）：\n\nMyGo 版本（项目里 go.mod 写的那个，或者让智能体查）：\n\nGo 版本：\n\n用的智能体（比如 Claude Code、Codex）：\n\n你想做什么：\n\n实际发生了什么（有报错就直接复制文字；别贴密钥、令牌和路径里的用户名和不想公开的内容）：\n\n试过什么：\n`,
+    }
+  : {
+      title: `[Feedback] ${Astro.props.page}`,
+      body: `Page: ${url}\n\nWhat was unclear / what didn't work:\n\nSystem (macOS / Windows / Linux and version):\n\nMyGo version (the one in your project's go.mod, or ask your agent):\n\nGo version:\n\nAgent you used (e.g. Claude Code, Codex):\n\nWhat you wanted to do:\n\nWhat actually happened (paste any error text; no keys, tokens, user names in paths or content you don't want public):\n\nWhat you tried:\n`,
+    };
+const T = { ...ui(lang).feedback, ...ISSUE };
+// 中文、日文：问号后面直接接，不空格
+const sp = /^(zh|ja)$/.test(lang) ? "" : " ";
+const href = `${REPO}/issues/new?title=${encodeURIComponent(T.title)}&body=${encodeURIComponent(T.body)}`;
+---
+<aside class="feedback">
+  <i data-xxd-icon="MessagesSquare" data-size="16"></i>
+  <span>{T.lead}{sp}<a class="xxd-link" href={href} rel="noopener">{T.gh}</a>{T.faq[0]}<a class="xxd-link" href={link("/faq/", fullLang(lang))}>{T.faq[1]}</a>{T.faq[2]}</span>
+</aside>
